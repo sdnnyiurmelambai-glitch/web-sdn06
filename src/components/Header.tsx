@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { label: 'Profil', href: '#profil' },
   { label: 'Guru', href: '#guru' },
   { label: 'Pengumuman', href: '#pengumuman' },
+  { label: 'Aplikasi', href: '#aplikasi' },
   { label: 'Kontak', href: '#kontak' },
 ];
 
@@ -53,7 +54,7 @@ export function Header({ schoolName, onOpenPortal }: HeaderProps) {
         <a
           href="#beranda"
           onClick={handleNavClick}
-          className="font-display min-w-0 truncate whitespace-nowrap text-[15px] font-bold tracking-tight text-emerald-800 sm:text-xl"
+          className="font-display min-w-0 truncate whitespace-nowrap text-[15px] font-bold tracking-tight text-emerald-800 sm:text-lg md:text-base lg:text-xl"
         >
           {schoolName}
         </a>
@@ -61,13 +62,13 @@ export function Header({ schoolName, onOpenPortal }: HeaderProps) {
         {/* Zona 2: Navigasi desktop */}
         <nav
           aria-label="Navigasi utama"
-          className="hidden items-center gap-6 md:flex lg:gap-8"
+          className="hidden items-center gap-3.5 md:flex lg:gap-7"
         >
           {NAV_ITEMS.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="shrink-0 whitespace-nowrap py-2 text-sm font-medium text-[#2F443A] underline-offset-4 transition-colors duration-150 hover:text-emerald-700 hover:underline"
+              className="shrink-0 whitespace-nowrap py-2 text-[13px] font-medium text-[#2F443A] underline-offset-4 transition-colors duration-150 hover:text-emerald-700 hover:underline lg:text-sm"
             >
               {item.label}
             </a>
@@ -82,7 +83,7 @@ export function Header({ schoolName, onOpenPortal }: HeaderProps) {
               setMobileOpen(false);
               onOpenPortal();
             }}
-            className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg bg-emerald-700 px-3 py-2 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-emerald-800 active:bg-emerald-900 sm:px-4 sm:text-sm"
+            className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg bg-emerald-700 px-3 py-2 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-emerald-800 active:bg-emerald-900 lg:px-4 lg:text-sm"
           >
             Portal Guru
           </button>
