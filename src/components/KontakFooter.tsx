@@ -6,6 +6,7 @@ interface KontakFooterProps {
   kontak: DataSekolah['kontak'];
   aplikasiInternal: DataSekolah['aplikasiInternal'];
   whatsappUrl: string;
+  onOpenAdmin: () => void;
 }
 
 const FOOTER_NAV = [
@@ -21,6 +22,7 @@ export function KontakFooter({
   kontak,
   aplikasiInternal,
   whatsappUrl,
+  onOpenAdmin,
 }: KontakFooterProps) {
   return (
     <>
@@ -227,9 +229,18 @@ export function KontakFooter({
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-sm text-emerald-200/80 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-emerald-200/80 sm:flex-row sm:items-center sm:justify-between">
             <p>&copy; 2026 {identitas.nama}. Hak cipta dilindungi.</p>
-            <p className="tabular-nums">NPSN {identitas.npsn}</p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <p className="tabular-nums">NPSN {identitas.npsn}</p>
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                className="cursor-pointer text-sm font-medium text-amber-300 underline-offset-4 transition-colors hover:text-amber-200 hover:underline"
+              >
+                Login Admin
+              </button>
+            </div>
           </div>
         </div>
       </footer>

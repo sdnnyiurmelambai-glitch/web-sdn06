@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
-import { ExternalLink, MessageCircle, X } from 'lucide-react';
+import { ExternalLink, MessageCircle, ShieldCheck, X } from 'lucide-react';
 import type { AplikasiInternal } from '../types/sekolah';
 
 interface PortalGuruModalProps {
   open: boolean;
   onClose: () => void;
+  onOpenAdmin: () => void;
   aplikasi: AplikasiInternal[];
   whatsappUrl: string;
 }
@@ -12,6 +13,7 @@ interface PortalGuruModalProps {
 export function PortalGuruModal({
   open,
   onClose,
+  onOpenAdmin,
   aplikasi,
   whatsappUrl,
 }: PortalGuruModalProps) {
@@ -101,7 +103,7 @@ export function PortalGuruModal({
           ))}
         </div>
 
-        <div className="mt-6 border-t border-emerald-950/10 pt-5">
+        <div className="mt-6 space-y-3 border-t border-emerald-950/10 pt-5">
           <p className="text-sm text-[#465A50]">
             Mengalami kendala akun atau lupa tautan? Hubungi operator sekolah:
           </p>
@@ -109,11 +111,22 @@ export function PortalGuruModal({
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             <span>Hubungi Operator via WhatsApp</span>
           </a>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenAdmin();
+            }}
+            className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-emerald-950/15 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-50"
+          >
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            <span>Login Admin / Kelola Website</span>
+          </button>
         </div>
       </div>
     </div>

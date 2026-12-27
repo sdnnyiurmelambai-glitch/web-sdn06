@@ -24,7 +24,7 @@ export const DATA_SEKOLAH: DataSekolah = {
     deskripsiSingkat:
       'Membangun fondasi literasi, numerasi, dan budi pekerti luhur di lingkungan belajar yang hijau, aman, dan didukung layanan sekolah digital.',
     tahunAjaran: '2026/2027',
-    npsn: '10901234',
+    npsn: '30100638',
     akreditasi: 'B',
     email: 'sdnnyiurmelambai@gmail.com',
     fotoHero: heroSekolahImg,

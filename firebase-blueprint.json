@@ -1,0 +1,159 @@
+{
+  "entities": {
+    "SchoolProfile": {
+      "title": "SchoolProfile",
+      "description": "Konfigurasi profil publik SDN 06 Nyiur Melambai termasuk identitas, NPSN, sambutan kepala sekolah, visi & misi, statistik ringkas, kontak, dan tautan aplikasi internal.",
+      "type": "object",
+      "properties": {
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tagline": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "subjudulLokasi": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "deskripsiSingkat": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "tahunAjaran": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "npsn": { "type": "string", "minLength": 8, "maxLength": 8, "pattern": "^[0-9]{8}$" },
+        "akreditasi": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "kepalaNama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "kepalaJabatan": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "kepalaSalam": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "kepalaKutipan": { "type": "string", "minLength": 2, "maxLength": 260 },
+        "kepalaParagraf": { "type": "array", "description": "Maksimal 5 paragraf sambutan kepala sekolah" },
+        "visi": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "misi": { "type": "array", "description": "Maksimal 8 poin misi sekolah" },
+        "statGuru": { "type": "string", "minLength": 1, "maxLength": 12 },
+        "statGuruKet": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "statSiswa": { "type": "string", "minLength": 1, "maxLength": 12 },
+        "statSiswaKet": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "statRombel": { "type": "string", "minLength": 1, "maxLength": 12 },
+        "statRombelKet": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "alamatBaris1": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "alamatBaris2": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "jamLayanan": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "teleponTampil": { "type": "string", "minLength": 5, "maxLength": 30 },
+        "whatsappNomor": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[0-9+\\-\\s]+$" },
+        "whatsappPesanAwal": { "type": "string", "minLength": 2, "maxLength": 260 },
+        "didikInUrl": { "type": "string", "minLength": 10, "maxLength": 260, "pattern": "^https://" },
+        "sidiaUrl": { "type": "string", "minLength": 10, "maxLength": 260, "pattern": "^https://" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "nama",
+        "tagline",
+        "subjudulLokasi",
+        "deskripsiSingkat",
+        "tahunAjaran",
+        "npsn",
+        "akreditasi",
+        "email",
+        "kepalaNama",
+        "kepalaJabatan",
+        "kepalaSalam",
+        "kepalaKutipan",
+        "kepalaParagraf",
+        "visi",
+        "misi",
+        "statGuru",
+        "statGuruKet",
+        "statSiswa",
+        "statSiswaKet",
+        "statRombel",
+        "statRombelKet",
+        "alamatBaris1",
+        "alamatBaris2",
+        "jamLayanan",
+        "teleponTampil",
+        "whatsappNomor",
+        "whatsappPesanAwal",
+        "didikInUrl",
+        "sidiaUrl",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "GuruTendik": {
+      "title": "GuruTendik",
+      "description": "Data publik guru dan tenaga kependidikan SDN 06 Nyiur Melambai.",
+      "type": "object",
+      "properties": {
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "jabatan": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "kategori": { "type": "string", "enum": ["Pimpinan", "Guru Kelas", "Guru Mapel", "Tendik"] },
+        "keterangan": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "accent": { "type": "string", "enum": ["emerald", "gold"] },
+        "urutan": { "type": "number" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "nama",
+        "jabatan",
+        "kategori",
+        "keterangan",
+        "accent",
+        "urutan",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Pengumuman": {
+      "title": "Pengumuman",
+      "description": "Pengumuman resmi sekolah untuk orang tua dan peserta didik.",
+      "type": "object",
+      "properties": {
+        "judul": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "tanggal": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "kategori": { "type": "string", "enum": ["Info", "Libur", "Kegiatan"] },
+        "ringkasan": { "type": "string", "minLength": 5, "maxLength": 320 },
+        "isiLengkap": { "type": "array", "description": "Maksimal 10 paragraf isi pengumuman" },
+        "penulis": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "judul",
+        "tanggal",
+        "kategori",
+        "ringkasan",
+        "isiLengkap",
+        "penulis",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Daftar UID admin sekolah yang diizinkan mengelola konten website.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/schoolConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SchoolProfile" },
+      "description": "Dokumen konfigurasi profil sekolah publik (configId: 'profile'). Dibaca publik, hanya ditulis admin."
+    },
+    "/guru/{guruId}": {
+      "schema": { "$ref": "#/entities/GuruTendik" },
+      "description": "Daftar guru dan tenaga kependidikan publik. Dibaca publik, hanya ditulis admin."
+    },
+    "/pengumuman/{pengumumanId}": {
+      "schema": { "$ref": "#/entities/Pengumuman" },
+      "description": "Pengumuman resmi sekolah publik. Dibaca publik, hanya ditulis admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Daftar akun admin sekolah (terisolasi dari pembacaan publik)."
+    }
+  }
+}

@@ -1,0 +1,225 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Safety net: tolak semua akses secara default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // === Helper Primitif Keamanan ===
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerified() && request.auth.token.email == 'sdnnyiurmelambai@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'sdnnyiurmelambai@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringList(val, maxItems) {
+      return val is list && val.size() >= 1 && val.size() <= maxItems && val[0] is string && val[0].size() >= 1 && val[0].size() <= 1000;
+    }
+
+    // === Blueprint Validasi ===
+    function isValidSchoolProfile(data) {
+      return data.keys().hasAll([
+        'nama', 'tagline', 'subjudulLokasi', 'deskripsiSingkat', 'tahunAjaran',
+        'npsn', 'akreditasi', 'email', 'kepalaNama', 'kepalaJabatan',
+        'kepalaSalam', 'kepalaKutipan', 'kepalaParagraf', 'visi', 'misi',
+        'statGuru', 'statGuruKet', 'statSiswa', 'statSiswaKet',
+        'statRombel', 'statRombelKet', 'alamatBaris1', 'alamatBaris2',
+        'jamLayanan', 'teleponTampil', 'whatsappNomor', 'whatsappPesanAwal',
+        'didikInUrl', 'sidiaUrl', 'updatedAt', 'updatedBy'
+      ]) &&
+      data.keys().hasOnly([
+        'nama', 'tagline', 'subjudulLokasi', 'deskripsiSingkat', 'tahunAjaran',
+        'npsn', 'akreditasi', 'email', 'kepalaNama', 'kepalaJabatan',
+        'kepalaSalam', 'kepalaKutipan', 'kepalaParagraf', 'visi', 'misi',
+        'statGuru', 'statGuruKet', 'statSiswa', 'statSiswaKet',
+        'statRombel', 'statRombelKet', 'alamatBaris1', 'alamatBaris2',
+        'jamLayanan', 'teleponTampil', 'whatsappNomor', 'whatsappPesanAwal',
+        'didikInUrl', 'sidiaUrl', 'updatedAt', 'updatedBy'
+      ]) &&
+      isBoundedString(data.nama, 2, 120) &&
+      isBoundedString(data.tagline, 2, 200) &&
+      isBoundedString(data.subjudulLokasi, 2, 140) &&
+      isBoundedString(data.deskripsiSingkat, 2, 400) &&
+      isBoundedString(data.tahunAjaran, 4, 30) &&
+      isBoundedString(data.npsn, 8, 8) && data.npsn.matches('^[0-9]{8}$') &&
+      isBoundedString(data.akreditasi, 1, 10) &&
+      isBoundedString(data.email, 5, 120) &&
+      isBoundedString(data.kepalaNama, 2, 120) &&
+      isBoundedString(data.kepalaJabatan, 2, 120) &&
+      isBoundedString(data.kepalaSalam, 2, 200) &&
+      isBoundedString(data.kepalaKutipan, 2, 260) &&
+      isValidStringList(data.kepalaParagraf, 5) &&
+      isBoundedString(data.visi, 5, 400) &&
+      isValidStringList(data.misi, 8) &&
+      isBoundedString(data.statGuru, 1, 12) &&
+      isBoundedString(data.statGuruKet, 1, 120) &&
+      isBoundedString(data.statSiswa, 1, 12) &&
+      isBoundedString(data.statSiswaKet, 1, 120) &&
+      isBoundedString(data.statRombel, 1, 12) &&
+      isBoundedString(data.statRombelKet, 1, 120) &&
+      isBoundedString(data.alamatBaris1, 2, 160) &&
+      isBoundedString(data.alamatBaris2, 2, 200) &&
+      isBoundedString(data.jamLayanan, 2, 120) &&
+      isBoundedString(data.teleponTampil, 5, 30) &&
+      isBoundedString(data.whatsappNomor, 8, 20) && data.whatsappNomor.matches('^[0-9+\\-\\s]+$') &&
+      isBoundedString(data.whatsappPesanAwal, 2, 260) &&
+      isBoundedString(data.didikInUrl, 10, 260) && data.didikInUrl.matches('^https://.*') &&
+      isBoundedString(data.sidiaUrl, 10, 260) && data.sidiaUrl.matches('^https://.*') &&
+      data.updatedAt == request.time &&
+      data.updatedBy == request.auth.uid;
+    }
+
+    function isValidGuru(data) {
+      return data.keys().hasAll([
+        'nama', 'jabatan', 'kategori', 'keterangan', 'accent',
+        'urutan', 'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'nama', 'jabatan', 'kategori', 'keterangan', 'accent',
+        'urutan', 'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      isBoundedString(data.nama, 2, 120) &&
+      isBoundedString(data.jabatan, 2, 100) &&
+      data.kategori in ['Pimpinan', 'Guru Kelas', 'Guru Mapel', 'Tendik'] &&
+      isBoundedString(data.keterangan, 1, 140) &&
+      data.accent in ['emerald', 'gold'] &&
+      data.urutan is number && data.urutan >= 0 && data.urutan <= 999 &&
+      isBoundedString(data.authorId, 1, 128) &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidPengumuman(data) {
+      return data.keys().hasAll([
+        'judul', 'tanggal', 'kategori', 'ringkasan', 'isiLengkap',
+        'penulis', 'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'judul', 'tanggal', 'kategori', 'ringkasan', 'isiLengkap',
+        'penulis', 'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      isBoundedString(data.judul, 3, 160) &&
+      isBoundedString(data.tanggal, 10, 10) && data.tanggal.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+      data.kategori in ['Info', 'Libur', 'Kegiatan'] &&
+      isBoundedString(data.ringkasan, 5, 320) &&
+      isValidStringList(data.isiLengkap, 10) &&
+      isBoundedString(data.penulis, 2, 80) &&
+      isBoundedString(data.authorId, 1, 128) &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'displayName', 'role', 'createdAt']) &&
+      data.keys().hasOnly(['email', 'displayName', 'role', 'createdAt']) &&
+      isBoundedString(data.email, 5, 120) &&
+      isBoundedString(data.displayName, 1, 120) &&
+      data.role == 'admin' &&
+      data.createdAt is timestamp;
+    }
+
+    // === Aturan Koleksi ===
+    // 1. Profil Sekolah Publik (configId: 'profile')
+    match /schoolConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'profile';
+      allow list: if false;
+      allow create: if isVerified() && isValidId(configId) && configId == 'profile' && isValidSchoolProfile(incoming()) && isAdmin();
+      allow update: if isVerified() && isValidId(configId) && configId == 'profile' && isValidSchoolProfile(incoming()) && isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'nama', 'tagline', 'subjudulLokasi', 'deskripsiSingkat', 'tahunAjaran',
+          'npsn', 'akreditasi', 'email', 'kepalaNama', 'kepalaJabatan',
+          'kepalaSalam', 'kepalaKutipan', 'kepalaParagraf', 'visi', 'misi',
+          'statGuru', 'statGuruKet', 'statSiswa', 'statSiswaKet',
+          'statRombel', 'statRombelKet', 'alamatBaris1', 'alamatBaris2',
+          'jamLayanan', 'teleponTampil', 'whatsappNomor', 'whatsappPesanAwal',
+          'didikInUrl', 'sidiaUrl', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isBootstrapAdmin() && isValidId(configId) && configId == 'profile';
+    }
+
+    // 2. Guru & Tenaga Kependidikan Publik
+    match /guru/{guruId} {
+      allow get: if isValidId(guruId);
+      allow list: if resource.data.kategori in ['Pimpinan', 'Guru Kelas', 'Guru Mapel', 'Tendik'];
+      allow create: if isVerified() && isValidId(guruId) && isValidGuru(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() && isValidId(guruId) && isValidGuru(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'nama', 'jabatan', 'kategori', 'keterangan', 'accent', 'urutan', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(guruId) && isAdmin();
+    }
+
+    // 3. Pengumuman Sekolah Publik
+    match /pengumuman/{pengumumanId} {
+      allow get: if isValidId(pengumumanId);
+      allow list: if resource.data.kategori in ['Info', 'Libur', 'Kegiatan'];
+      allow create: if isVerified() && isValidId(pengumumanId) && isValidPengumuman(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() && isValidId(pengumumanId) && isValidPengumuman(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'judul', 'tanggal', 'kategori', 'ringkasan', 'isiLengkap', 'penulis', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(pengumumanId) && isAdmin();
+    }
+
+    // 4. Daftar Akun Admin (terisolasi dari publik)
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified() && isValidId(userId) && isValidAdminUser(incoming()) &&
+        incoming().createdAt == request.time &&
+        isBootstrapAdmin();
+      allow update: if isVerified() && isValidId(userId) && isValidAdminUser(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        isBootstrapAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'role']);
+      allow delete: if isVerified() && isValidId(userId) && isBootstrapAdmin() && userId != request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,159 @@
+import type {
+  GuruTendik,
+  KategoriGuru,
+  KategoriPengumuman,
+  Pengumuman,
+} from '../types/sekolah';
+
+export const ADMIN_BOOTSTRAP_EMAIL = 'sdnnyiurmelambai@gmail.com';
+
+export interface SchoolProfileDraft {
+  nama: string;
+  tagline: string;
+  subjudulLokasi: string;
+  deskripsiSingkat: string;
+  tahunAjaran: string;
+  npsn: string;
+  akreditasi: string;
+  email: string;
+  kepalaNama: string;
+  kepalaJabatan: string;
+  kepalaSalam: string;
+  kepalaKutipan: string;
+  kepalaParagraf: string[];
+  visi: string;
+  misi: string[];
+  statGuru: string;
+  statGuruKet: string;
+  statSiswa: string;
+  statSiswaKet: string;
+  statRombel: string;
+  statRombelKet: string;
+  alamatBaris1: string;
+  alamatBaris2: string;
+  jamLayanan: string;
+  teleponTampil: string;
+  whatsappNomor: string;
+  whatsappPesanAwal: string;
+  didikInUrl: string;
+  sidiaUrl: string;
+}
+
+const NPSN_REGEX = /^[0-9]{8}$/;
+const WA_REGEX = /^[0-9+\-\s]+$/;
+const DATE_REGEX = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+const HTTPS_REGEX = /^https:\/\/.+/;
+
+const VALID_KATEGORI_GURU: KategoriGuru[] = [
+  'Pimpinan',
+  'Guru Kelas',
+  'Guru Mapel',
+  'Tendik',
+];
+
+const VALID_KATEGORI_PENGUMUMAN: KategoriPengumuman[] = [
+  'Info',
+  'Libur',
+  'Kegiatan',
+];
+
+export function normalizeLinesToList(raw: string, maxItems: number): string[] {
+  return raw
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, maxItems)
+    .map((line) => line.slice(0, 1000));
+}
+
+export function sanitizeDocId(input: string): string {
+  const clean = input
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 48);
+  return clean || `item-${Date.now()}`;
+}
+
+export function isValidAdminEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  return email.trim().toLowerCase() === ADMIN_BOOTSTRAP_EMAIL;
+}
+
+export function validateSchoolProfile(draft: SchoolProfileDraft): string | null {
+  if (draft.nama.trim().length < 2 || draft.nama.trim().length > 120) {
+    return 'Nama sekolah wajib diisi (2–120 karakter).';
+  }
+  if (!NPSN_REGEX.test(draft.npsn.trim())) {
+    return 'NPSN harus terdiri dari tepat 8 digit angka.';
+  }
+  if (draft.tagline.trim().length < 2 || draft.tagline.trim().length > 200) {
+    return 'Tagline wajib diisi (2–200 karakter).';
+  }
+  if (draft.tahunAjaran.trim().length < 4 || draft.tahunAjaran.trim().length > 30) {
+    return 'Tahun ajaran wajib diisi (4–30 karakter).';
+  }
+  if (draft.email.trim().length < 5 || draft.email.trim().length > 120 || !draft.email.includes('@')) {
+    return 'Email sekolah tidak valid.';
+  }
+  if (draft.kepalaParagraf.length < 1 || draft.kepalaParagraf.length > 5) {
+    return 'Sambutan kepala sekolah harus 1–5 paragraf.';
+  }
+  if (draft.visi.trim().length < 5 || draft.visi.trim().length > 400) {
+    return 'Visi sekolah wajib diisi (5–400 karakter).';
+  }
+  if (draft.misi.length < 1 || draft.misi.length > 8) {
+    return 'Misi sekolah harus terdiri dari 1–8 poin.';
+  }
+  if (!WA_REGEX.test(draft.whatsappNomor.trim()) || draft.whatsappNomor.trim().length < 8) {
+    return 'Nomor WhatsApp tidak valid (minimal 8 digit angka).';
+  }
+  if (!HTTPS_REGEX.test(draft.didikInUrl.trim())) {
+    return 'URL Didik.In wajib diawali dengan https://';
+  }
+  if (!HTTPS_REGEX.test(draft.sidiaUrl.trim())) {
+    return 'URL SIDIA BERKAH wajib diawali dengan https://';
+  }
+  return null;
+}
+
+export function validateGuru(draft: Omit<GuruTendik, 'id'>): string | null {
+  if (draft.nama.trim().length < 2 || draft.nama.trim().length > 120) {
+    return 'Nama guru/tendik wajib diisi (2–120 karakter).';
+  }
+  if (draft.jabatan.trim().length < 2 || draft.jabatan.trim().length > 100) {
+    return 'Jabatan wajib diisi (2–100 karakter).';
+  }
+  if (!VALID_KATEGORI_GURU.includes(draft.kategori)) {
+    return 'Kategori guru tidak valid.';
+  }
+  if (draft.keterangan.trim().length < 1 || draft.keterangan.trim().length > 140) {
+    return 'Keterangan wajib diisi (1–140 karakter).';
+  }
+  return null;
+}
+
+export function validatePengumuman(
+  draft: Omit<Pengumuman, 'id'>
+): string | null {
+  if (draft.judul.trim().length < 3 || draft.judul.trim().length > 160) {
+    return 'Judul pengumuman wajib diisi (3–160 karakter).';
+  }
+  if (!DATE_REGEX.test(draft.tanggal.trim())) {
+    return 'Tanggal wajib menggunakan format YYYY-MM-DD.';
+  }
+  if (!VALID_KATEGORI_PENGUMUMAN.includes(draft.kategori)) {
+    return 'Kategori pengumuman harus Info, Libur, atau Kegiatan.';
+  }
+  if (draft.ringkasan.trim().length < 5 || draft.ringkasan.trim().length > 320) {
+    return 'Ringkasan wajib diisi (5–320 karakter).';
+  }
+  if (draft.isiLengkap.length < 1 || draft.isiLengkap.length > 10) {
+    return 'Isi lengkap pengumuman harus terdiri dari 1–10 paragraf.';
+  }
+  if (draft.penulis.trim().length < 2 || draft.penulis.trim().length > 80) {
+    return 'Penulis wajib diisi (2–80 karakter).';
+  }
+  return null;
+}

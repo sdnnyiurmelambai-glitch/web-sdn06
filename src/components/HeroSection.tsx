@@ -1,13 +1,12 @@
-import { ArrowDownRight, ExternalLink } from 'lucide-react';
+import { ArrowDownRight } from 'lucide-react';
 import type { DataSekolah } from '../types/sekolah';
 import { ResilientImage } from './ResilientImage';
 
 interface HeroSectionProps {
   identitas: DataSekolah['identitas'];
-  didikInUrl: string;
 }
 
-export function HeroSection({ identitas, didikInUrl }: HeroSectionProps) {
+export function HeroSection({ identitas }: HeroSectionProps) {
   return (
     <section
       id="beranda"
@@ -54,16 +53,6 @@ export function HeroSection({ identitas, didikInUrl }: HeroSectionProps) {
             >
               <span>Info Terbaru</span>
               <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-
-            <a
-              href={didikInUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-white/35 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors duration-150 hover:border-white/60 hover:bg-white/20 sm:text-[15px]"
-            >
-              <span>Masuk Didik.In / Absensi</span>
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
         </div>
