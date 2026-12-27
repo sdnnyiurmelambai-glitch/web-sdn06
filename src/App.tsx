@@ -22,6 +22,8 @@ import type {
   DataSekolah,
   DokumentasiKegiatan,
   Pengumuman,
+  SchoolMediaEntry,
+  SchoolMediaSlot,
 } from './types/sekolah';
 import { buildWhatsAppUrl } from './utils/sekolah';
 
@@ -30,6 +32,9 @@ export default function App() {
   const [hasCloudProfile, setHasCloudProfile] = useState(false);
   const [hasCloudApps, setHasCloudApps] = useState(false);
   const [hasCloudDocs, setHasCloudDocs] = useState(false);
+  const [mediaOverrides, setMediaOverrides] = useState<
+    Partial<Record<SchoolMediaSlot, SchoolMediaEntry>>
+  >({});
 
   const [portalOpen, setPortalOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
@@ -47,6 +52,7 @@ export default function App() {
     setHasCloudProfile(result.hasCloudProfile);
     setHasCloudApps(result.hasCloudApps);
     setHasCloudDocs(result.hasCloudDocs);
+    setMediaOverrides(result.mediaOverrides);
   }, []);
 
   useEffect(() => {
@@ -149,6 +155,7 @@ export default function App() {
         hasCloudProfile={hasCloudProfile}
         hasCloudApps={hasCloudApps}
         hasCloudDocs={hasCloudDocs}
+        mediaOverrides={mediaOverrides}
         schoolData={schoolData}
         onDataUpdated={refreshSchoolData}
       />

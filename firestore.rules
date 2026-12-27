@@ -111,13 +111,18 @@ service cloud.firestore {
       ]) &&
       data.keys().hasOnly([
         'nama', 'jabatan', 'kategori', 'keterangan', 'accent',
-        'urutan', 'authorId', 'createdAt', 'updatedAt'
+        'fotoUrl', 'urutan', 'authorId', 'createdAt', 'updatedAt'
       ]) &&
       isBoundedString(data.nama, 2, 120) &&
       isBoundedString(data.jabatan, 2, 100) &&
       data.kategori in ['Pimpinan', 'Guru Kelas', 'Guru Mapel', 'Tendik'] &&
       isBoundedString(data.keterangan, 1, 140) &&
       data.accent in ['emerald', 'gold'] &&
+      (!('fotoUrl' in data) || (
+        data.fotoUrl is string &&
+        data.fotoUrl.size() <= 300000 &&
+        (data.fotoUrl == '' || data.fotoUrl.matches('^data:image/(jpeg|png|webp);base64,.*') || data.fotoUrl.matches('^https://.*'))
+      )) &&
       data.urutan is number && data.urutan >= 0 && data.urutan <= 999 &&
       isBoundedString(data.authorId, 1, 128) &&
       data.createdAt is timestamp &&
@@ -193,6 +198,16 @@ service cloud.firestore {
       data.updatedAt == request.time;
     }
 
+    function isValidSchoolMedia(data) {
+      return data.keys().hasAll(['fotoUrl', 'hidden', 'authorId', 'updatedAt']) &&
+      data.keys().hasOnly(['fotoUrl', 'hidden', 'authorId', 'updatedAt']) &&
+      data.fotoUrl is string && data.fotoUrl.size() <= 750000 &&
+      (data.fotoUrl == '' || data.fotoUrl.matches('^data:image/(jpeg|png|webp);base64,.*') || data.fotoUrl.matches('^https://.*')) &&
+      data.hidden is bool &&
+      isBoundedString(data.authorId, 1, 128) &&
+      data.updatedAt == request.time;
+    }
+
     // === Aturan Koleksi ===
     // 1. Profil Sekolah Publik (configId: 'profile')
     match /schoolConfig/{configId} {
@@ -225,7 +240,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         isAdmin() &&
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'nama', 'jabatan', 'kategori', 'keterangan', 'accent', 'urutan', 'updatedAt'
+          'nama', 'jabatan', 'kategori', 'keterangan', 'accent', 'fotoUrl', 'urutan', 'updatedAt'
         ]);
       allow delete: if isVerified() && isValidId(guruId) && isAdmin();
     }
@@ -296,6 +311,20 @@ service cloud.firestore {
           'judul', 'keterangan', 'tanggal', 'fotoUrl', 'urutan', 'updatedAt'
         ]);
       allow delete: if isVerified() && isValidId(docId) && isAdmin();
+    }
+
+    // 7. Media Kustom Halaman Sekolah (hero, kepala, sudut-baca)
+    match /schoolMedia/{slotId} {
+      allow get: if isValidId(slotId) && slotId in ['hero', 'kepala', 'sudut-baca'];
+      allow list: if false;
+      allow create, update: if isVerified() && isValidId(slotId) &&
+        slotId in ['hero', 'kepala', 'sudut-baca'] &&
+        isValidSchoolMedia(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        isAdmin();
+      allow delete: if isVerified() && isValidId(slotId) &&
+        slotId in ['hero', 'kepala', 'sudut-baca'] &&
+        isAdmin();
     }
   }
 }

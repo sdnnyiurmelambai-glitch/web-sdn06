@@ -211,3 +211,39 @@ test('estimateDataUrlBytes and formatBytesLabel return accurate readable sizes',
   assert.equal(formatBytesLabel(2048), '2 KB');
   assert.equal(formatBytesLabel(1572864), '1.5 MB');
 });
+
+test('validateGuru validates optional fotoUrl safely', () => {
+  assert.equal(
+    validateGuru({
+      nama: 'Siti Rahmah, S.Ag.',
+      jabatan: 'Guru PAI',
+      kategori: 'Guru Mapel',
+      keterangan: 'Kelas I–VI',
+      accent: 'gold',
+      fotoUrl: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/',
+    }),
+    null
+  );
+  assert.equal(
+    validateGuru({
+      nama: 'Siti Rahmah, S.Ag.',
+      jabatan: 'Guru PAI',
+      kategori: 'Guru Mapel',
+      keterangan: 'Kelas I–VI',
+      accent: 'gold',
+      fotoUrl: '',
+    }),
+    null
+  );
+  assert.notEqual(
+    validateGuru({
+      nama: 'Siti Rahmah, S.Ag.',
+      jabatan: 'Guru PAI',
+      kategori: 'Guru Mapel',
+      keterangan: 'Kelas I–VI',
+      accent: 'gold',
+      fotoUrl: 'javascript:alert(1)',
+    }),
+    null
+  );
+});

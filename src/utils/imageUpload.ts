@@ -95,3 +95,32 @@ export async function compressImageFileToDataUrl(file: File): Promise<string> {
     'Foto masih terlalu besar setelah dikompresi. Gunakan foto dengan resolusi lebih kecil.'
   );
 }
+
+export const MAX_AVATAR_DATA_URL_LENGTH = 260_000;
+
+const AVATAR_COMPRESS_STEPS: Array<{ maxWidth: number; quality: number }> = [
+  { maxWidth: 420, quality: 0.78 },
+  { maxWidth: 320, quality: 0.72 },
+  { maxWidth: 240, quality: 0.65 },
+];
+
+export async function compressAvatarFileToDataUrl(file: File): Promise<string> {
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    throw new Error('Format foto harus JPG, PNG, atau WebP.');
+  }
+  if (file.size > MAX_RAW_IMAGE_BYTES) {
+    throw new Error('Ukuran file foto maksimal 12 MB.');
+  }
+
+  const rawDataUrl = await readBlobAsDataUrl(file);
+  const img = await loadImageElement(rawDataUrl);
+
+  for (const step of AVATAR_COMPRESS_STEPS) {
+    const compressed = renderCompressedJpeg(img, step.maxWidth, step.quality);
+    if (compressed.length <= MAX_AVATAR_DATA_URL_LENGTH) {
+      return compressed;
+    }
+  }
+
+  throw new Error('Foto avatar terlalu besar. Pilih foto yang lebih ringan.');
+}

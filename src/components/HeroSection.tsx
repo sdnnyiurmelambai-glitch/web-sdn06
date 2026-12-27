@@ -14,17 +14,26 @@ export function HeroSection({ identitas }: HeroSectionProps) {
     >
       {/* Latar belakang foto dengan scrim terukur agar teks kontras tinggi */}
       <div className="absolute inset-0">
-        <ResilientImage
-          src={identitas.fotoHero}
-          alt={identitas.fotoHeroAlt}
-          fallbackTitle={identitas.nama}
-          loading="eager"
-          className="h-full w-full object-cover object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-emerald-950/95 via-emerald-950/80 to-emerald-950/65 md:bg-gradient-to-r md:from-emerald-950/92 md:via-emerald-950/74 md:to-emerald-950/32"
-        />
+        {identitas.fotoHero ? (
+          <>
+            <ResilientImage
+              src={identitas.fotoHero}
+              alt={identitas.fotoHeroAlt}
+              fallbackTitle={identitas.nama}
+              loading="eager"
+              className="h-full w-full object-cover object-center"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-emerald-950/95 via-emerald-950/80 to-emerald-950/65 md:bg-gradient-to-r md:from-emerald-950/92 md:via-emerald-950/74 md:to-emerald-950/32"
+            />
+          </>
+        ) : (
+          <div
+            aria-hidden="true"
+            className="h-full w-full bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800"
+          />
+        )}
       </div>
 
       {/* Konten utama */}

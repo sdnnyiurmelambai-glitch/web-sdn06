@@ -11,7 +11,17 @@ export interface GuruTendik {
   kategori: KategoriGuru;
   keterangan: string;
   accent?: 'emerald' | 'gold';
+  fotoUrl?: string;
 }
+
+export type SchoolMediaSlot = 'hero' | 'kepala' | 'sudut-baca';
+
+export interface SchoolMediaEntry {
+  fotoUrl: string;
+  hidden: boolean;
+}
+
+export type SchoolMediaMap = Record<SchoolMediaSlot, SchoolMediaEntry>;
 
 export interface Pengumuman {
   id: string;

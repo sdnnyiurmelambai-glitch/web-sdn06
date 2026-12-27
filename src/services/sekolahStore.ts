@@ -24,6 +24,8 @@ import type {
   KategoriGuru,
   KategoriPengumuman,
   Pengumuman,
+  SchoolMediaEntry,
+  SchoolMediaSlot,
 } from '../types/sekolah';
 import {
   isValidAdminEmail,
@@ -49,8 +51,11 @@ export interface LoadedSchoolState {
   hasCloudProfile: boolean;
   hasCloudApps: boolean;
   hasCloudDocs: boolean;
+  mediaOverrides: Partial<Record<SchoolMediaSlot, SchoolMediaEntry>>;
   guruUrutanMap: Record<string, number>;
 }
+
+const SCHOOL_MEDIA_SLOTS: SchoolMediaSlot[] = ['hero', 'kepala', 'sudut-baca'];
 
 export function extractProfileDraft(data: DataSekolah): SchoolProfileDraft {
   const didikIn = data.aplikasiInternal.find((a) => a.id === 'app-didikin');
@@ -176,6 +181,7 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
   let hasCloudProfile = false;
   let hasCloudApps = false;
   let hasCloudDocs = false;
+  const mediaOverrides: Partial<Record<SchoolMediaSlot, SchoolMediaEntry>> = {};
   const guruUrutanMap: Record<string, number> = {};
 
   try {
@@ -189,6 +195,50 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
     }
   } catch (error) {
     console.warn('Menggunakan profil sekolah bawaan:', error);
+  }
+
+  try {
+    const snaps = await Promise.all(
+      SCHOOL_MEDIA_SLOTS.map((slot) => getDoc(doc(db, 'schoolMedia', slot)))
+    );
+    snaps.forEach((snap, idx) => {
+      if (!snap.exists()) return;
+      const slot = SCHOOL_MEDIA_SLOTS[idx];
+      const raw = snap.data() as { fotoUrl?: unknown; hidden?: unknown };
+      const fotoUrl = typeof raw.fotoUrl === 'string' ? raw.fotoUrl : '';
+      const hidden = raw.hidden === true;
+      mediaOverrides[slot] = { fotoUrl, hidden };
+
+      if (slot === 'hero') {
+        merged = {
+          ...merged,
+          identitas: {
+            ...merged.identitas,
+            fotoHero: hidden ? '' : fotoUrl || merged.identitas.fotoHero,
+          },
+        };
+      } else if (slot === 'kepala') {
+        merged = {
+          ...merged,
+          sambutanKepalaSekolah: {
+            ...merged.sambutanKepalaSekolah,
+            foto: hidden ? '' : fotoUrl || merged.sambutanKepalaSekolah.foto,
+          },
+        };
+      } else if (slot === 'sudut-baca') {
+        merged = {
+          ...merged,
+          identitas: {
+            ...merged.identitas,
+            fotoSudutBaca: hidden
+              ? ''
+              : fotoUrl || merged.identitas.fotoSudutBaca,
+          },
+        };
+      }
+    });
+  } catch (error) {
+    console.warn('Menggunakan foto halaman bawaan:', error);
   }
 
   try {
@@ -206,10 +256,15 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
           kategori: KategoriGuru;
           keterangan: string;
           accent: 'emerald' | 'gold';
+          fotoUrl?: unknown;
           urutan?: number;
         };
         const urutan = typeof raw.urutan === 'number' ? raw.urutan : 99;
         guruUrutanMap[d.id] = urutan;
+        const fotoUrl =
+          typeof raw.fotoUrl === 'string' && raw.fotoUrl.trim().length > 0
+            ? raw.fotoUrl.trim()
+            : undefined;
         return {
           id: d.id,
           nama: raw.nama,
@@ -217,6 +272,7 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
           kategori: raw.kategori,
           keterangan: raw.keterangan,
           accent: (raw.accent === 'gold' ? 'gold' : 'emerald') as 'emerald' | 'gold',
+          ...(fotoUrl ? { fotoUrl } : {}),
           urutan,
         };
       });
@@ -345,6 +401,7 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
     hasCloudProfile,
     hasCloudApps,
     hasCloudDocs,
+    mediaOverrides,
     guruUrutanMap,
   };
 }
@@ -424,6 +481,7 @@ export async function saveGuru(
         kategori: guru.kategori,
         keterangan: guru.keterangan.trim(),
         accent: guru.accent ?? 'emerald',
+        fotoUrl: (guru.fotoUrl ?? '').trim(),
         urutan: typeof guru.urutan === 'number' ? guru.urutan : 50,
         updatedAt: serverTimestamp(),
       });
@@ -434,6 +492,7 @@ export async function saveGuru(
         kategori: guru.kategori,
         keterangan: guru.keterangan.trim(),
         accent: guru.accent ?? 'emerald',
+        fotoUrl: (guru.fotoUrl ?? '').trim(),
         urutan: typeof guru.urutan === 'number' ? guru.urutan : 50,
         authorId: uid,
         createdAt: serverTimestamp(),
@@ -633,6 +692,34 @@ export async function removeDokumentasi(id: string): Promise<void> {
   const path = `dokumentasi/${id}`;
   try {
     await deleteDoc(doc(db, 'dokumentasi', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function saveSchoolMedia(
+  slot: SchoolMediaSlot,
+  fotoUrl: string,
+  hidden: boolean,
+  uid: string
+): Promise<void> {
+  const path = `schoolMedia/${slot}`;
+  try {
+    await setDoc(doc(db, 'schoolMedia', slot), {
+      fotoUrl: hidden ? '' : fotoUrl.trim(),
+      hidden,
+      authorId: uid,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function resetSchoolMedia(slot: SchoolMediaSlot): Promise<void> {
+  const path = `schoolMedia/${slot}`;
+  try {
+    await deleteDoc(doc(db, 'schoolMedia', slot));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }

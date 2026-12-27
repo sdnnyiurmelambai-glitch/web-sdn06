@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { FilterGuru, GuruTendik } from '../types/sekolah';
 import { filterGuru, getInitials } from '../utils/sekolah';
+import { ResilientImage } from './ResilientImage';
 
 interface GuruSectionProps {
   daftarGuru: GuruTendik[];
@@ -101,16 +102,27 @@ export function GuruSection({ daftarGuru }: GuruSectionProps) {
                   data-testid="guru-card"
                   className="flex items-start gap-4 rounded-2xl bg-white p-5 ring-1 ring-emerald-950/10 transition-colors duration-150 hover:ring-emerald-700/30"
                 >
-                  <div
-                    aria-hidden="true"
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-display text-base font-bold ${
-                      isGold
-                        ? 'bg-amber-100 text-amber-900'
-                        : 'bg-emerald-100 text-emerald-800'
-                    }`}
-                  >
-                    {inisial}
-                  </div>
+                  {person.fotoUrl ? (
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full bg-emerald-50 ring-1 ring-emerald-950/10">
+                      <ResilientImage
+                        src={person.fotoUrl}
+                        alt={`Foto ${person.nama}`}
+                        fallbackTitle={person.nama}
+                        className="h-full w-full object-cover object-top"
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full font-display text-base font-bold ${
+                        isGold
+                          ? 'bg-amber-100 text-amber-900'
+                          : 'bg-emerald-100 text-emerald-800'
+                      }`}
+                    >
+                      {inisial}
+                    </div>
+                  )}
 
                   <div className="min-w-0 flex-1">
                     <h3 className="text-base font-bold leading-snug text-[#0F1F18]">

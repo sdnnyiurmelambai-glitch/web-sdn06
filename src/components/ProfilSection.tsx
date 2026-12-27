@@ -1,4 +1,5 @@
 import type { DataSekolah } from '../types/sekolah';
+import { getInitials } from '../utils/sekolah';
 import { ResilientImage } from './ResilientImage';
 
 interface ProfilSectionProps {
@@ -64,14 +65,28 @@ export function ProfilSection({
         {/* Sambutan Kepala Sekolah */}
         <div className="mt-16 grid grid-cols-1 items-stretch gap-8 border-t border-emerald-950/10 pt-14 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-4">
-            <div className="aspect-[3/4] w-full overflow-hidden rounded-2xl bg-[#F5F7F5] lg:h-full">
-              <ResilientImage
-                src={sambutan.foto}
-                alt={sambutan.fotoAlt}
-                fallbackTitle={sambutan.nama}
-                className="h-full w-full object-cover object-top"
-              />
-            </div>
+            {sambutan.foto ? (
+              <div className="aspect-[3/4] w-full overflow-hidden rounded-2xl bg-[#F5F7F5] lg:h-full">
+                <ResilientImage
+                  src={sambutan.foto}
+                  alt={sambutan.fotoAlt}
+                  fallbackTitle={sambutan.nama}
+                  className="h-full w-full object-cover object-top"
+                />
+              </div>
+            ) : (
+              <div className="flex aspect-[3/4] w-full flex-col items-center justify-center rounded-2xl border border-emerald-950/10 bg-[#F5F7F5] p-6 text-center lg:h-full">
+                <div className="font-display flex h-24 w-24 items-center justify-center rounded-full bg-emerald-800 text-3xl font-bold text-amber-300">
+                  {getInitials(sambutan.nama)}
+                </div>
+                <p className="mt-4 text-sm font-bold text-[#0F1F18]">
+                  {sambutan.nama}
+                </p>
+                <p className="mt-0.5 text-xs text-[#465A50]">
+                  {sambutan.jabatan}
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col justify-center lg:col-span-8">
@@ -100,8 +115,16 @@ export function ProfilSection({
         </div>
 
         {/* Visi & Misi + Sudut Baca */}
-        <div className="mt-16 grid grid-cols-1 items-stretch gap-10 border-t border-emerald-950/10 pt-14 lg:grid-cols-12 lg:gap-12">
-          <div className="flex flex-col justify-between lg:col-span-7">
+        <div
+          className={`mt-16 grid grid-cols-1 items-stretch gap-10 border-t border-emerald-950/10 pt-14 ${
+            identitas.fotoSudutBaca ? 'lg:grid-cols-12 lg:gap-12' : ''
+          }`}
+        >
+          <div
+            className={`flex flex-col justify-between ${
+              identitas.fotoSudutBaca ? 'lg:col-span-7' : 'max-w-3xl'
+            }`}
+          >
             <div>
               <p className="text-sm font-semibold text-emerald-700">Visi</p>
               <p className="font-display mt-2 text-2xl font-semibold leading-snug text-[#0F1F18] sm:text-[26px]">
@@ -127,19 +150,21 @@ export function ProfilSection({
             </div>
           </div>
 
-          <div className="flex flex-col lg:col-span-5">
-            <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#F5F7F5] lg:h-full">
-              <ResilientImage
-                src={identitas.fotoSudutBaca}
-                alt={identitas.fotoSudutBacaAlt}
-                fallbackTitle="Sudut Baca SDN 06 Nyiur Melambai"
-                className="h-full w-full object-cover object-center"
-              />
+          {identitas.fotoSudutBaca && (
+            <div className="flex flex-col lg:col-span-5">
+              <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#F5F7F5] lg:h-full">
+                <ResilientImage
+                  src={identitas.fotoSudutBaca}
+                  alt={identitas.fotoSudutBacaAlt}
+                  fallbackTitle="Sudut Baca SDN 06 Nyiur Melambai"
+                  className="h-full w-full object-cover object-center"
+                />
+              </div>
+              <p className="mt-3 text-sm text-[#465A50]">
+                Sudut baca terbuka di teras sekolah untuk menumbuhkan kebiasaan literasi harian siswa.
+              </p>
             </div>
-            <p className="mt-3 text-sm text-[#465A50]">
-              Sudut baca terbuka di teras sekolah untuk menumbuhkan kebiasaan literasi harian siswa.
-            </p>
-          </div>
+          )}
         </div>
       </div>
     </section>

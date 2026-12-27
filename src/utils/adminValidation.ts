@@ -134,6 +134,15 @@ export function validateGuru(draft: Omit<GuruTendik, 'id'>): string | null {
   if (draft.keterangan.trim().length < 1 || draft.keterangan.trim().length > 140) {
     return 'Keterangan wajib diisi (1–140 karakter).';
   }
+  if (draft.fotoUrl && draft.fotoUrl.trim().length > 0) {
+    const foto = draft.fotoUrl.trim();
+    if (foto.length > 300_000) {
+      return 'Ukuran foto guru terlalu besar. Pilih foto yang lebih kecil.';
+    }
+    if (!IMAGE_DATA_URL_REGEX.test(foto) && !HTTPS_REGEX.test(foto)) {
+      return 'Format foto guru tidak valid. Gunakan file JPG, PNG, atau WebP.';
+    }
+  }
   return null;
 }
 

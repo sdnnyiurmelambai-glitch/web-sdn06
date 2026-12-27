@@ -81,6 +81,7 @@
         "kategori": { "type": "string", "enum": ["Pimpinan", "Guru Kelas", "Guru Mapel", "Tendik"] },
         "keterangan": { "type": "string", "minLength": 1, "maxLength": 140 },
         "accent": { "type": "string", "enum": ["emerald", "gold"] },
+        "fotoUrl": { "type": "string", "maxLength": 300000, "description": "Opsional: data URL foto avatar guru terkompresi atau tautan https://" },
         "urutan": { "type": "number" },
         "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
         "createdAt": { "type": "string", "format": "date-time" },
@@ -188,12 +189,28 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "SchoolMedia": {
+      "title": "SchoolMedia",
+      "description": "Override foto utama halaman sekolah (slotId: hero, kepala, sudut-baca) yang dapat diganti atau dihapus admin.",
+      "type": "object",
+      "properties": {
+        "fotoUrl": { "type": "string", "maxLength": 750000, "description": "Data URL gambar terkompresi, https://, atau string kosong bila disembunyikan" },
+        "hidden": { "type": "boolean" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fotoUrl", "hidden", "authorId", "updatedAt"]
     }
   },
   "firestore": {
     "/schoolConfig/{configId}": {
       "schema": { "$ref": "#/entities/SchoolProfile" },
       "description": "Dokumen konfigurasi profil sekolah publik (configId: 'profile'). Dibaca publik, hanya ditulis admin."
+    },
+    "/schoolMedia/{slotId}": {
+      "schema": { "$ref": "#/entities/SchoolMedia" },
+      "description": "Foto kustom beranda (hero), kepala sekolah (kepala), dan sudut baca (sudut-baca). Dibaca publik, hanya dikelola admin."
     },
     "/guru/{guruId}": {
       "schema": { "$ref": "#/entities/GuruTendik" },

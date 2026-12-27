@@ -7,10 +7,13 @@ import {
   Plus,
   ShieldCheck,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import { AdminAplikasiTab } from './AdminAplikasiTab';
 import { AdminDokumentasiTab } from './AdminDokumentasiTab';
+import { AdminMediaTab } from './AdminMediaTab';
+import { ResilientImage } from './ResilientImage';
 import { auth, googleProvider } from '../lib/firebase';
 import {
   extractProfileDraft,
@@ -27,6 +30,8 @@ import type {
   KategoriGuru,
   KategoriPengumuman,
   Pengumuman,
+  SchoolMediaEntry,
+  SchoolMediaSlot,
 } from '../types/sekolah';
 import {
   ADMIN_BOOTSTRAP_EMAIL,
@@ -36,6 +41,12 @@ import {
   validateSchoolProfile,
   type SchoolProfileDraft,
 } from '../utils/adminValidation';
+import {
+  compressAvatarFileToDataUrl,
+  estimateDataUrlBytes,
+  formatBytesLabel,
+} from '../utils/imageUpload';
+import { getInitials } from '../utils/sekolah';
 
 interface AdminDashboardModalProps {
   open: boolean;
@@ -46,12 +57,14 @@ interface AdminDashboardModalProps {
   hasCloudProfile: boolean;
   hasCloudApps: boolean;
   hasCloudDocs: boolean;
+  mediaOverrides: Partial<Record<SchoolMediaSlot, SchoolMediaEntry>>;
   schoolData: DataSekolah;
   onDataUpdated: () => Promise<void>;
 }
 
 type AdminTab =
   | 'profil'
+  | 'foto'
   | 'guru'
   | 'pengumuman'
   | 'dokumentasi'
@@ -80,6 +93,7 @@ export function AdminDashboardModal({
   hasCloudProfile,
   hasCloudApps,
   hasCloudDocs,
+  mediaOverrides,
   schoolData,
   onDataUpdated,
 }: AdminDashboardModalProps) {
@@ -103,12 +117,14 @@ export function AdminDashboardModal({
 
   // Editor guru
   const [editingGuruId, setEditingGuruId] = useState<string | null>(null);
+  const [processingGuruPhoto, setProcessingGuruPhoto] = useState(false);
   const [guruForm, setGuruForm] = useState<Omit<GuruTendik, 'id'>>({
     nama: '',
     jabatan: '',
     kategori: 'Guru Kelas',
     keterangan: '',
     accent: 'emerald',
+    fotoUrl: '',
   });
   const [confirmDeleteGuruId, setConfirmDeleteGuruId] = useState<string | null>(
     null
@@ -237,6 +253,7 @@ export function AdminDashboardModal({
       kategori: guru.kategori,
       keterangan: guru.keterangan,
       accent: guru.accent ?? 'emerald',
+      fotoUrl: guru.fotoUrl ?? '',
     });
     setConfirmDeleteGuruId(null);
     setFeedback(null);
@@ -250,7 +267,31 @@ export function AdminDashboardModal({
       kategori: 'Guru Kelas',
       keterangan: '',
       accent: 'emerald',
+      fotoUrl: '',
     });
+  };
+
+  const handleGuruPhotoChange = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    setProcessingGuruPhoto(true);
+    try {
+      const dataUrl = await compressAvatarFileToDataUrl(file);
+      setGuruForm((prev) => ({ ...prev, fotoUrl: dataUrl }));
+      showSuccess(
+        `Foto guru siap disimpan (${formatBytesLabel(estimateDataUrlBytes(dataUrl))}). Klik "${editingGuruId ? 'Simpan Perubahan' : 'Tambah Guru'}" untuk menyimpan.`
+      );
+    } catch (error) {
+      showError(
+        error instanceof Error ? error.message : 'Gagal memproses foto guru.'
+      );
+    } finally {
+      setProcessingGuruPhoto(false);
+    }
   };
 
   const handleSaveGuru = async (e: React.FormEvent) => {
@@ -553,6 +594,7 @@ export function AdminDashboardModal({
                 {(
                   [
                     ['profil', 'Identitas & Profil'],
+                    ['foto', 'Foto Halaman'],
                     ['guru', 'Guru & Tendik'],
                     ['pengumuman', 'Pengumuman'],
                     ['dokumentasi', 'Dokumentasi'],
@@ -818,7 +860,18 @@ export function AdminDashboardModal({
                 </form>
               )}
 
-              {/* Tab 2: Guru & Tendik */}
+              {/* Tab 2: Foto Halaman (Beranda, Kepala Sekolah, Sudut Baca) */}
+              {activeTab === 'foto' && (
+                <AdminMediaTab
+                  userId={user.uid}
+                  schoolData={schoolData}
+                  mediaOverrides={mediaOverrides}
+                  onDataUpdated={onDataUpdated}
+                  onFeedback={(type, text) => setFeedback({ type, text })}
+                />
+              )}
+
+              {/* Tab 3: Guru & Tendik */}
               {activeTab === 'guru' && (
                 <div className="mt-6 space-y-6">
                   <form
@@ -906,10 +959,74 @@ export function AdminDashboardModal({
                         required
                       />
                     </label>
+
+                    {/* Unggah / Hapus Foto Guru */}
+                    <div className="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-emerald-950/10 bg-white p-3.5">
+                      {guruForm.fotoUrl ? (
+                        <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full bg-emerald-50 ring-1 ring-emerald-950/10">
+                          <ResilientImage
+                            src={guruForm.fotoUrl}
+                            alt="Pratinjau foto guru"
+                            fallbackTitle={guruForm.nama || 'Guru'}
+                            className="h-full w-full object-cover object-top"
+                          />
+                        </div>
+                      ) : (
+                        <div className="font-display flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-base font-bold text-emerald-800">
+                          {guruForm.nama ? getInitials(guruForm.nama) : 'GR'}
+                        </div>
+                      )}
+
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-[#0F1F18]">
+                          Foto Guru (Opsional)
+                        </p>
+                        <p className="text-xs text-[#465A50]">
+                          JPG, PNG, atau WebP — otomatis diperkecil untuk avatar.
+                        </p>
+                      </div>
+
+                      <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        <input
+                          id="upload-foto-guru"
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={handleGuruPhotoChange}
+                          disabled={processingGuruPhoto}
+                          className="sr-only"
+                        />
+                        <label
+                          htmlFor="upload-foto-guru"
+                          className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                        >
+                          <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>
+                            {processingGuruPhoto
+                              ? 'Memproses...'
+                              : guruForm.fotoUrl
+                                ? 'Ganti Foto'
+                                : 'Unggah Foto'}
+                          </span>
+                        </label>
+                        {guruForm.fotoUrl && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setGuruForm((prev) => ({ ...prev, fotoUrl: '' }))
+                            }
+                            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Hapus Foto</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
                     <div className="mt-4 flex flex-wrap gap-2">
                       <button
                         type="submit"
-                        disabled={busy}
+                        disabled={busy || processingGuruPhoto}
                         className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg bg-emerald-700 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
                       >
                         <Plus className="h-4 w-4" aria-hidden="true" />
@@ -935,13 +1052,29 @@ export function AdminDashboardModal({
                         key={guru.id}
                         className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
                       >
-                        <div className="min-w-0">
-                          <p className="text-sm font-bold text-[#0F1F18]">
-                            {guru.nama}
-                          </p>
-                          <p className="text-xs text-[#465A50]">
-                            {guru.jabatan} · {guru.kategori}
-                          </p>
+                        <div className="flex min-w-0 items-center gap-3">
+                          {guru.fotoUrl ? (
+                            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-emerald-50 ring-1 ring-emerald-950/10">
+                              <ResilientImage
+                                src={guru.fotoUrl}
+                                alt={`Foto ${guru.nama}`}
+                                fallbackTitle={guru.nama}
+                                className="h-full w-full object-cover object-top"
+                              />
+                            </div>
+                          ) : (
+                            <div className="font-display flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800">
+                              {getInitials(guru.nama)}
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-bold text-[#0F1F18]">
+                              {guru.nama}
+                            </p>
+                            <p className="text-xs text-[#465A50]">
+                              {guru.jabatan} · {guru.kategori}
+                            </p>
+                          </div>
                         </div>
 
                         <div className="flex shrink-0 items-center gap-2">
