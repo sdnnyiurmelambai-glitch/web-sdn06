@@ -5,6 +5,7 @@ import { HeroSection } from './components/HeroSection';
 import { ProfilSection } from './components/ProfilSection';
 import { GuruSection } from './components/GuruSection';
 import { PengumumanSection } from './components/PengumumanSection';
+import { AplikasiInternalSection } from './components/AplikasiInternalSection';
 import { KontakFooter } from './components/KontakFooter';
 import { PortalGuruModal } from './components/PortalGuruModal';
 import { PengumumanModal } from './components/PengumumanModal';
@@ -21,6 +22,7 @@ import { buildWhatsAppUrl } from './utils/sekolah';
 export default function App() {
   const [schoolData, setSchoolData] = useState<DataSekolah>(DATA_SEKOLAH);
   const [hasCloudProfile, setHasCloudProfile] = useState(false);
+  const [hasCloudApps, setHasCloudApps] = useState(false);
 
   const [portalOpen, setPortalOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
@@ -34,6 +36,7 @@ export default function App() {
     const result = await loadPublicSchoolData();
     setSchoolData(result.data);
     setHasCloudProfile(result.hasCloudProfile);
+    setHasCloudApps(result.hasCloudApps);
   }, []);
 
   useEffect(() => {
@@ -91,6 +94,10 @@ export default function App() {
           onSelectPengumuman={setPengumumanAktif}
         />
 
+        <AplikasiInternalSection
+          aplikasiInternal={schoolData.aplikasiInternal}
+        />
+
         <KontakFooter
           identitas={schoolData.identitas}
           kontak={schoolData.kontak}
@@ -120,6 +127,7 @@ export default function App() {
         authReady={authReady}
         isAdmin={isAdmin}
         hasCloudProfile={hasCloudProfile}
+        hasCloudApps={hasCloudApps}
         schoolData={schoolData}
         onDataUpdated={refreshSchoolData}
       />

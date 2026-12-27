@@ -9,6 +9,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { AdminAplikasiTab } from './AdminAplikasiTab';
 import { auth, googleProvider } from '../lib/firebase';
 import {
   extractProfileDraft,
@@ -42,11 +43,12 @@ interface AdminDashboardModalProps {
   authReady: boolean;
   isAdmin: boolean;
   hasCloudProfile: boolean;
+  hasCloudApps: boolean;
   schoolData: DataSekolah;
   onDataUpdated: () => Promise<void>;
 }
 
-type AdminTab = 'profil' | 'guru' | 'pengumuman' | 'kontak';
+type AdminTab = 'profil' | 'guru' | 'pengumuman' | 'aplikasi' | 'kontak';
 
 const KATEGORI_GURU_OPTIONS: KategoriGuru[] = [
   'Pimpinan',
@@ -68,6 +70,7 @@ export function AdminDashboardModal({
   authReady,
   isAdmin,
   hasCloudProfile,
+  hasCloudApps,
   schoolData,
   onDataUpdated,
 }: AdminDashboardModalProps) {
@@ -543,7 +546,8 @@ export function AdminDashboardModal({
                     ['profil', 'Identitas & Profil'],
                     ['guru', 'Guru & Tendik'],
                     ['pengumuman', 'Pengumuman'],
-                    ['kontak', 'Kontak & Aplikasi'],
+                    ['aplikasi', 'Aplikasi Internal'],
+                    ['kontak', 'Kontak'],
                   ] as [AdminTab, string][]
                 ).map(([key, label]) => (
                   <button
@@ -1152,7 +1156,18 @@ export function AdminDashboardModal({
                 </div>
               )}
 
-              {/* Tab 4: Kontak & Aplikasi Internal */}
+              {/* Tab 4: Aplikasi Internal */}
+              {activeTab === 'aplikasi' && (
+                <AdminAplikasiTab
+                  userId={user.uid}
+                  aplikasiList={schoolData.aplikasiInternal}
+                  hasCloudApps={hasCloudApps}
+                  onDataUpdated={onDataUpdated}
+                  onFeedback={(type, text) => setFeedback({ type, text })}
+                />
+              )}
+
+              {/* Tab 5: Kontak */}
               {activeTab === 'kontak' && (
                 <form onSubmit={handleSaveProfile} className="mt-6 space-y-4">
                   <label className={labelClass}>
@@ -1238,38 +1253,13 @@ export function AdminDashboardModal({
                       required
                     />
                   </label>
-                  <label className={labelClass}>
-                    Tautan Didik.In (wajib diawali https://)
-                    <input
-                      type="url"
-                      className={inputClass}
-                      value={draft.didikInUrl}
-                      onChange={(e) =>
-                        setDraft({ ...draft, didikInUrl: e.target.value })
-                      }
-                      required
-                    />
-                  </label>
-                  <label className={labelClass}>
-                    Tautan SIDIA BERKAH (wajib diawali https://)
-                    <input
-                      type="url"
-                      className={inputClass}
-                      value={draft.sidiaUrl}
-                      onChange={(e) =>
-                        setDraft({ ...draft, sidiaUrl: e.target.value })
-                      }
-                      required
-                    />
-                  </label>
-
                   <div className="flex justify-end pt-2">
                     <button
                       type="submit"
                       disabled={busy}
                       className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-lg bg-emerald-700 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 disabled:opacity-60"
                     >
-                      {busy ? 'Menyimpan...' : 'Simpan Kontak & Tautan'}
+                      {busy ? 'Menyimpan...' : 'Simpan Kontak Sekolah'}
                     </button>
                   </div>
                 </form>

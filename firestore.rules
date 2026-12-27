@@ -153,6 +153,26 @@ service cloud.firestore {
       data.createdAt is timestamp;
     }
 
+    function isValidAplikasiInternal(data) {
+      return data.keys().hasAll([
+        'nama', 'labelSingkat', 'deskripsi', 'url', 'aksiLabel',
+        'urutan', 'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'nama', 'labelSingkat', 'deskripsi', 'url', 'aksiLabel',
+        'urutan', 'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      isBoundedString(data.nama, 2, 80) &&
+      isBoundedString(data.labelSingkat, 2, 80) &&
+      isBoundedString(data.deskripsi, 5, 260) &&
+      isBoundedString(data.url, 10, 260) && data.url.matches('^https://.*') &&
+      isBoundedString(data.aksiLabel, 2, 50) &&
+      data.urutan is number && data.urutan >= 0 && data.urutan <= 999 &&
+      isBoundedString(data.authorId, 1, 128) &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
     // === Aturan Koleksi ===
     // 1. Profil Sekolah Publik (configId: 'profile')
     match /schoolConfig/{configId} {
@@ -220,6 +240,24 @@ service cloud.firestore {
         isBootstrapAdmin() &&
         incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'role']);
       allow delete: if isVerified() && isValidId(userId) && isBootstrapAdmin() && userId != request.auth.uid;
+    }
+
+    // 5. Aplikasi Internal Sekolah Publik (Didik.In, SIDIA BERKAH, dll.)
+    match /aplikasiInternal/{appId} {
+      allow get: if isValidId(appId);
+      allow list: if resource.data.urutan >= 0 && resource.data.urutan <= 999;
+      allow create: if isVerified() && isValidId(appId) && isValidAplikasiInternal(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() && isValidId(appId) && isValidAplikasiInternal(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'nama', 'labelSingkat', 'deskripsi', 'url', 'aksiLabel', 'urutan', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(appId) && isAdmin();
     }
   }
 }

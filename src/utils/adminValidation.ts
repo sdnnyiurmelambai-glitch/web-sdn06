@@ -1,4 +1,5 @@
 import type {
+  AplikasiInternal,
   GuruTendik,
   KategoriGuru,
   KategoriPengumuman,
@@ -154,6 +155,27 @@ export function validatePengumuman(
   }
   if (draft.penulis.trim().length < 2 || draft.penulis.trim().length > 80) {
     return 'Penulis wajib diisi (2–80 karakter).';
+  }
+  return null;
+}
+
+export function validateAplikasiInternal(
+  draft: Omit<AplikasiInternal, 'id'>
+): string | null {
+  if (draft.nama.trim().length < 2 || draft.nama.trim().length > 80) {
+    return 'Nama aplikasi wajib diisi (2–80 karakter).';
+  }
+  if (draft.labelSingkat.trim().length < 2 || draft.labelSingkat.trim().length > 80) {
+    return 'Label singkat wajib diisi (2–80 karakter).';
+  }
+  if (draft.deskripsi.trim().length < 5 || draft.deskripsi.trim().length > 260) {
+    return 'Deskripsi aplikasi wajib diisi (5–260 karakter).';
+  }
+  if (!HTTPS_REGEX.test(draft.url.trim())) {
+    return 'URL aplikasi wajib diawali dengan https://';
+  }
+  if (draft.aksiLabel.trim().length < 2 || draft.aksiLabel.trim().length > 50) {
+    return 'Label tombol wajib diisi (2–50 karakter).';
   }
   return null;
 }

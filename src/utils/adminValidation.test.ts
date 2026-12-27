@@ -4,6 +4,7 @@ import {
   isValidAdminEmail,
   normalizeLinesToList,
   sanitizeDocId,
+  validateAplikasiInternal,
   validateGuru,
   validatePengumuman,
   validateSchoolProfile,
@@ -108,4 +109,37 @@ test('normalizeLinesToList, sanitizeDocId, and isValidAdminEmail behave predicta
   assert.equal(isValidAdminEmail('sdnnyiurmelambai@gmail.com'), true);
   assert.equal(isValidAdminEmail('SDNNYIURMELAMBAI@GMAIL.COM'), true);
   assert.equal(isValidAdminEmail('other@gmail.com'), false);
+});
+
+test('validateAplikasiInternal accepts valid HTTPS app and rejects invalid fields', () => {
+  assert.equal(
+    validateAplikasiInternal({
+      nama: 'Didik.In',
+      labelSingkat: 'Absensi & Harian Guru',
+      deskripsi: 'Portal presensi harian dan jurnal mengajar guru.',
+      url: 'https://sdn06nyiurmelambai.github.io/didik-in/',
+      aksiLabel: 'Buka Didik.In',
+    }),
+    null
+  );
+  assert.notEqual(
+    validateAplikasiInternal({
+      nama: 'A',
+      labelSingkat: 'Absensi',
+      deskripsi: 'Deskripsi valid.',
+      url: 'https://example.com',
+      aksiLabel: 'Buka',
+    }),
+    null
+  );
+  assert.notEqual(
+    validateAplikasiInternal({
+      nama: 'Aplikasi',
+      labelSingkat: 'Absensi',
+      deskripsi: 'Deskripsi valid.',
+      url: 'http://insecure.example.com',
+      aksiLabel: 'Buka',
+    }),
+    null
+  );
 });

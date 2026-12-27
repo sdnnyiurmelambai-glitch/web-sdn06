@@ -14,6 +14,7 @@ const FOOTER_NAV = [
   { label: 'Profil', href: '#profil' },
   { label: 'Guru', href: '#guru' },
   { label: 'Pengumuman', href: '#pengumuman' },
+  { label: 'Aplikasi Internal', href: '#aplikasi' },
   { label: 'Kontak', href: '#kontak' },
 ];
 
@@ -28,75 +29,21 @@ export function KontakFooter({
     <>
       <section
         id="kontak"
-        className="border-t border-emerald-950/10 bg-[#F5F7F5] py-16 sm:py-24"
+        className="border-t border-emerald-950/10 bg-white py-16 sm:py-24"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12">
-            {/* Informasi Kontak & Alamat */}
-            <div className="lg:col-span-6">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+            {/* Judul & Ajakan WhatsApp */}
+            <div className="lg:col-span-5">
               <p className="text-sm font-semibold text-emerald-700">
                 Hubungi Sekolah
               </p>
               <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-[#0F1F18] sm:text-4xl">
                 Kontak &amp; Layanan
               </h2>
-              <p className="mt-3 max-w-[52ch] text-base leading-relaxed text-[#465A50]">
+              <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-[#465A50]">
                 Untuk informasi penerimaan peserta didik, surat menyurat, atau keperluan wali murid, silakan datang pada jam layanan atau kirim pesan melalui WhatsApp resmi sekolah.
               </p>
-
-              <dl className="mt-8 space-y-5">
-                <div className="flex items-start gap-3.5">
-                  <MapPin
-                    className="mt-1 h-5 w-5 shrink-0 text-emerald-700"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <dt className="text-sm font-semibold text-[#0F1F18]">
-                      Alamat Sekolah
-                    </dt>
-                    <dd className="mt-1 text-base leading-relaxed text-[#465A50]">
-                      {kontak.alamatBaris1}
-                      <br />
-                      {kontak.alamatBaris2}
-                    </dd>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3.5">
-                  <Clock
-                    className="mt-1 h-5 w-5 shrink-0 text-emerald-700"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <dt className="text-sm font-semibold text-[#0F1F18]">
-                      Jam Layanan Tata Usaha
-                    </dt>
-                    <dd className="tabular-nums mt-1 text-base text-[#465A50]">
-                      {kontak.jamLayanan}
-                    </dd>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3.5">
-                  <Mail
-                    className="mt-1 h-5 w-5 shrink-0 text-emerald-700"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <dt className="text-sm font-semibold text-[#0F1F18]">
-                      Email Resmi
-                    </dt>
-                    <dd className="mt-1">
-                      <a
-                        href={`mailto:${kontak.email}`}
-                        className="break-all text-base font-medium text-emerald-700 underline-offset-4 hover:underline"
-                      >
-                        {kontak.email}
-                      </a>
-                    </dd>
-                  </div>
-                </div>
-              </dl>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <a
@@ -114,64 +61,61 @@ export function KontakFooter({
               </div>
             </div>
 
-            {/* Pintasan Aplikasi Internal */}
-            <div className="lg:col-span-6">
-              <p className="text-sm font-semibold text-emerald-700">
-                Aplikasi Internal
-              </p>
-              <h3 className="font-display mt-2 text-2xl font-bold tracking-tight text-[#0F1F18] sm:text-3xl">
-                Layanan Digital Sekolah
-              </h3>
-              <p className="mt-3 text-base leading-relaxed text-[#465A50]">
-                Pintasan langsung menuju aplikasi harian guru, presensi, dan pengelolaan data administrasi sekolah.
-              </p>
+            {/* Rincian Alamat, Jam Layanan, & Email */}
+            <div className="rounded-2xl border border-emerald-950/10 bg-[#F5F7F5] p-6 sm:p-8 lg:col-span-7">
+              <dl className="divide-y divide-emerald-950/10">
+                <div className="flex items-start gap-3.5 pb-5">
+                  <MapPin
+                    className="mt-1 h-5 w-5 shrink-0 text-emerald-700"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <dt className="text-sm font-semibold text-[#0F1F18]">
+                      Alamat Sekolah
+                    </dt>
+                    <dd className="mt-1 text-base leading-relaxed text-[#465A50]">
+                      {kontak.alamatBaris1}
+                      <br />
+                      {kontak.alamatBaris2}
+                    </dd>
+                  </div>
+                </div>
 
-              <div className="mt-6 space-y-4">
-                {aplikasiInternal.map((app, index) => (
-                  <a
-                    key={app.id}
-                    href={app.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`group flex flex-col justify-between gap-4 rounded-2xl p-6 transition-colors duration-150 sm:flex-row sm:items-center ${
-                      index === 0
-                        ? 'bg-emerald-800 text-white hover:bg-emerald-900'
-                        : 'bg-white text-[#0F1F18] ring-1 ring-emerald-950/10 hover:ring-emerald-700/40'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <p
-                        className={`text-xs font-semibold tracking-wide ${
-                          index === 0 ? 'text-amber-300' : 'text-emerald-700'
-                        }`}
-                      >
-                        {app.labelSingkat}
-                      </p>
-                      <h4 className="font-display mt-1 text-2xl font-bold">
-                        {app.nama}
-                      </h4>
-                      <p
-                        className={`mt-2 text-sm leading-relaxed ${
-                          index === 0 ? 'text-emerald-50/90' : 'text-[#465A50]'
-                        }`}
-                      >
-                        {app.deskripsi}
-                      </p>
-                    </div>
+                <div className="flex items-start gap-3.5 py-5">
+                  <Clock
+                    className="mt-1 h-5 w-5 shrink-0 text-emerald-700"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <dt className="text-sm font-semibold text-[#0F1F18]">
+                      Jam Layanan Tata Usaha
+                    </dt>
+                    <dd className="tabular-nums mt-1 text-base text-[#465A50]">
+                      {kontak.jamLayanan}
+                    </dd>
+                  </div>
+                </div>
 
-                    <span
-                      className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${
-                        index === 0
-                          ? 'bg-amber-400 text-emerald-950 group-hover:bg-amber-300'
-                          : 'bg-[#F5F7F5] text-emerald-800 group-hover:bg-emerald-50'
-                      }`}
-                    >
-                      <span>{app.aksiLabel}</span>
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                  </a>
-                ))}
-              </div>
+                <div className="flex items-start gap-3.5 pt-5">
+                  <Mail
+                    className="mt-1 h-5 w-5 shrink-0 text-emerald-700"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <dt className="text-sm font-semibold text-[#0F1F18]">
+                      Email Resmi
+                    </dt>
+                    <dd className="mt-1">
+                      <a
+                        href={`mailto:${kontak.email}`}
+                        className="break-words text-base font-medium text-emerald-700 underline-offset-4 hover:underline"
+                      >
+                        {kontak.email}
+                      </a>
+                    </dd>
+                  </div>
+                </div>
+              </dl>
             </div>
           </div>
         </div>

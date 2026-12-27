@@ -17,6 +17,7 @@ import type { User } from 'firebase/auth';
 import { DATA_SEKOLAH } from '../data/sekolah';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import type {
+  AplikasiInternal,
   DataSekolah,
   GuruTendik,
   KategoriGuru,
@@ -45,6 +46,7 @@ const PENGUMUMAN_KATEGORI_ALL: KategoriPengumuman[] = [
 export interface LoadedSchoolState {
   data: DataSekolah;
   hasCloudProfile: boolean;
+  hasCloudApps: boolean;
   guruUrutanMap: Record<string, number>;
 }
 
@@ -170,6 +172,7 @@ function mergeProfileDoc(
 export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
   let merged: DataSekolah = DATA_SEKOLAH;
   let hasCloudProfile = false;
+  let hasCloudApps = false;
   const guruUrutanMap: Record<string, number> = {};
 
   try {
@@ -254,7 +257,46 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
     console.warn('Menggunakan daftar pengumuman bawaan:', error);
   }
 
-  return { data: merged, hasCloudProfile, guruUrutanMap };
+  try {
+    const appQuery = query(
+      collection(db, 'aplikasiInternal'),
+      where('urutan', '>=', 0),
+      where('urutan', '<=', 999),
+      limit(50)
+    );
+    const appSnap = await getDocs(appQuery);
+    if (!appSnap.empty) {
+      hasCloudApps = true;
+      const items = appSnap.docs.map((d) => {
+        const raw = d.data() as {
+          nama: string;
+          labelSingkat: string;
+          deskripsi: string;
+          url: string;
+          aksiLabel: string;
+          urutan?: number;
+        };
+        return {
+          id: d.id,
+          nama: raw.nama,
+          labelSingkat: raw.labelSingkat,
+          deskripsi: raw.deskripsi,
+          url: raw.url,
+          aksiLabel: raw.aksiLabel,
+          urutan: typeof raw.urutan === 'number' ? raw.urutan : 99,
+        };
+      });
+      items.sort((a, b) => a.urutan - b.urutan);
+      merged = {
+        ...merged,
+        aplikasiInternal: items.map(({ urutan: _u, ...rest }) => rest),
+      };
+    }
+  } catch (error) {
+    console.warn('Menggunakan daftar aplikasi internal bawaan:', error);
+  }
+
+  return { data: merged, hasCloudProfile, hasCloudApps, guruUrutanMap };
 }
 
 export async function checkAdminAccess(user: User | null): Promise<boolean> {
@@ -411,6 +453,88 @@ export async function removePengumuman(id: string): Promise<void> {
   }
 }
 
+export async function saveAplikasiInternal(
+  app: Omit<AplikasiInternal, 'id'> & { id?: string; urutan?: number },
+  uid: string
+): Promise<string> {
+  const id = app.id
+    ? sanitizeDocId(app.id)
+    : sanitizeDocId(`app-${app.nama}-${Date.now()}`);
+  const ref = doc(db, 'aplikasiInternal', id);
+  const path = `aplikasiInternal/${id}`;
+
+  try {
+    const existing = await getDoc(ref);
+    if (existing.exists()) {
+      await updateDoc(ref, {
+        nama: app.nama.trim(),
+        labelSingkat: app.labelSingkat.trim(),
+        deskripsi: app.deskripsi.trim(),
+        url: app.url.trim(),
+        aksiLabel: app.aksiLabel.trim(),
+        urutan: typeof app.urutan === 'number' ? app.urutan : 10,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(ref, {
+        nama: app.nama.trim(),
+        labelSingkat: app.labelSingkat.trim(),
+        deskripsi: app.deskripsi.trim(),
+        url: app.url.trim(),
+        aksiLabel: app.aksiLabel.trim(),
+        urutan: typeof app.urutan === 'number' ? app.urutan : 10,
+        authorId: uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    return id;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function removeAplikasiInternal(id: string): Promise<void> {
+  const path = `aplikasiInternal/${id}`;
+  try {
+    await deleteDoc(doc(db, 'aplikasiInternal', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+/**
+ * Menyimpan daftar aplikasi internal awal ke Firestore atas tindakan eksplisit admin.
+ */
+export async function seedInitialAppsToCloud(
+  apps: AplikasiInternal[],
+  uid: string
+): Promise<void> {
+  const path = 'batch/seedInitialApps';
+  try {
+    const batch = writeBatch(db);
+    const now = serverTimestamp() as unknown as Timestamp;
+
+    apps.forEach((app, index) => {
+      batch.set(doc(db, 'aplikasiInternal', sanitizeDocId(app.id)), {
+        nama: app.nama,
+        labelSingkat: app.labelSingkat,
+        deskripsi: app.deskripsi,
+        url: app.url,
+        aksiLabel: app.aksiLabel,
+        urutan: index + 1,
+        authorId: uid,
+        createdAt: now,
+        updatedAt: now,
+      });
+    });
+
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
 /**
  * Menyimpan seluruh data awal bawaan ke Firestore atas tindakan eksplisit admin.
  */
@@ -452,6 +576,20 @@ export async function seedInitialDataToCloud(
         ringkasan: p.ringkasan,
         isiLengkap: p.isiLengkap.slice(0, 10),
         penulis: p.penulis,
+        authorId: uid,
+        createdAt: now,
+        updatedAt: now,
+      });
+    });
+
+    currentData.aplikasiInternal.forEach((app, index) => {
+      batch.set(doc(db, 'aplikasiInternal', sanitizeDocId(app.id)), {
+        nama: app.nama,
+        labelSingkat: app.labelSingkat,
+        deskripsi: app.deskripsi,
+        url: app.url,
+        aksiLabel: app.aksiLabel,
+        urutan: index + 1,
         authorId: uid,
         createdAt: now,
         updatedAt: now,

@@ -136,6 +136,33 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["email", "displayName", "role", "createdAt"]
+    },
+    "AplikasiInternal": {
+      "title": "AplikasiInternal",
+      "description": "Daftar tautan aplikasi internal sekolah (mis. Didik.In, SIDIA BERKAH) yang dapat dikelola penuh oleh admin.",
+      "type": "object",
+      "properties": {
+        "nama": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "labelSingkat": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "deskripsi": { "type": "string", "minLength": 5, "maxLength": 260 },
+        "url": { "type": "string", "minLength": 10, "maxLength": 260, "pattern": "^https://" },
+        "aksiLabel": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "urutan": { "type": "number" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "nama",
+        "labelSingkat",
+        "deskripsi",
+        "url",
+        "aksiLabel",
+        "urutan",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -154,6 +181,10 @@
     "/admins/{userId}": {
       "schema": { "$ref": "#/entities/AdminUser" },
       "description": "Daftar akun admin sekolah (terisolasi dari pembacaan publik)."
+    },
+    "/aplikasiInternal/{appId}": {
+      "schema": { "$ref": "#/entities/AplikasiInternal" },
+      "description": "Daftar aplikasi internal publik. Dibaca publik, hanya ditulis/dihapus admin."
     }
   }
 }
