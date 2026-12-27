@@ -14,6 +14,7 @@ const FOOTER_NAV = [
   { label: 'Profil', href: '#profil' },
   { label: 'Guru', href: '#guru' },
   { label: 'Pengumuman', href: '#pengumuman' },
+  { label: 'Dokumentasi', href: '#dokumentasi' },
   { label: 'Aplikasi Internal', href: '#aplikasi' },
   { label: 'Kontak', href: '#kontak' },
 ];
@@ -29,7 +30,7 @@ export function KontakFooter({
     <>
       <section
         id="kontak"
-        className="border-t border-emerald-950/10 bg-white py-16 sm:py-24"
+        className="border-t border-emerald-950/10 bg-[#F5F7F5] py-16 sm:py-24"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
@@ -62,7 +63,7 @@ export function KontakFooter({
             </div>
 
             {/* Rincian Alamat, Jam Layanan, & Email */}
-            <div className="rounded-2xl border border-emerald-950/10 bg-[#F5F7F5] p-6 sm:p-8 lg:col-span-7">
+            <div className="rounded-2xl border border-emerald-950/10 bg-white p-6 sm:p-8 lg:col-span-7">
               <dl className="divide-y divide-emerald-950/10">
                 <div className="flex items-start gap-3.5 pb-5">
                   <MapPin

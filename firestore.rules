@@ -173,6 +173,26 @@ service cloud.firestore {
       data.updatedAt == request.time;
     }
 
+    function isValidDokumentasi(data) {
+      return data.keys().hasAll([
+        'judul', 'keterangan', 'tanggal', 'fotoUrl',
+        'urutan', 'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'judul', 'keterangan', 'tanggal', 'fotoUrl',
+        'urutan', 'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      isBoundedString(data.judul, 2, 120) &&
+      isBoundedString(data.keterangan, 5, 400) &&
+      isBoundedString(data.tanggal, 10, 10) && data.tanggal.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+      isBoundedString(data.fotoUrl, 20, 750000) &&
+      (data.fotoUrl.matches('^data:image/(jpeg|png|webp);base64,.*') || data.fotoUrl.matches('^https://.*')) &&
+      data.urutan is number && data.urutan >= 0 && data.urutan <= 9999 &&
+      isBoundedString(data.authorId, 1, 128) &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
     // === Aturan Koleksi ===
     // 1. Profil Sekolah Publik (configId: 'profile')
     match /schoolConfig/{configId} {
@@ -258,6 +278,24 @@ service cloud.firestore {
           'nama', 'labelSingkat', 'deskripsi', 'url', 'aksiLabel', 'urutan', 'updatedAt'
         ]);
       allow delete: if isVerified() && isValidId(appId) && isAdmin();
+    }
+
+    // 6. Galeri Dokumentasi Kegiatan Publik
+    match /dokumentasi/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if resource.data.urutan >= 0 && resource.data.urutan <= 9999;
+      allow create: if isVerified() && isValidId(docId) && isValidDokumentasi(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() && isValidId(docId) && isValidDokumentasi(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'judul', 'keterangan', 'tanggal', 'fotoUrl', 'urutan', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(docId) && isAdmin();
     }
   }
 }

@@ -11,7 +11,7 @@ export function AplikasiInternalSection({
   return (
     <section
       id="aplikasi"
-      className="border-t border-emerald-950/10 bg-[#F5F7F5] py-16 sm:py-24"
+      className="border-t border-emerald-950/10 bg-white py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
@@ -58,7 +58,7 @@ export function AplikasiInternalSection({
                   className={`group flex h-full flex-col justify-between gap-6 rounded-2xl p-6 transition-colors duration-150 sm:p-7 ${
                     isFeatured
                       ? 'bg-emerald-800 text-white hover:bg-emerald-900'
-                      : 'bg-white text-[#0F1F18] ring-1 ring-emerald-950/10 hover:ring-emerald-700/40'
+                      : 'bg-[#F5F7F5] text-[#0F1F18] ring-1 ring-emerald-950/10 hover:ring-emerald-700/40'
                   }`}
                 >
                   <div>
@@ -86,7 +86,7 @@ export function AplikasiInternalSection({
                       className={`inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors ${
                         isFeatured
                           ? 'bg-amber-400 text-emerald-950 group-hover:bg-amber-300'
-                          : 'bg-[#F5F7F5] text-emerald-800 group-hover:bg-emerald-50'
+                          : 'bg-white text-emerald-800 ring-1 ring-emerald-950/10 group-hover:bg-emerald-50'
                       }`}
                     >
                       <span>{app.aksiLabel}</span>

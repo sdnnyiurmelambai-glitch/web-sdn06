@@ -163,6 +163,31 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "DokumentasiKegiatan": {
+      "title": "DokumentasiKegiatan",
+      "description": "Foto dokumentasi kegiatan sekolah beserta judul, tanggal, dan keterangan yang diunggah admin.",
+      "type": "object",
+      "properties": {
+        "judul": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "keterangan": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "tanggal": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "fotoUrl": { "type": "string", "minLength": 20, "maxLength": 750000, "description": "Data URL gambar terkompresi (jpeg/png/webp) atau tautan https://" },
+        "urutan": { "type": "number" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "judul",
+        "keterangan",
+        "tanggal",
+        "fotoUrl",
+        "urutan",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -185,6 +210,10 @@
     "/aplikasiInternal/{appId}": {
       "schema": { "$ref": "#/entities/AplikasiInternal" },
       "description": "Daftar aplikasi internal publik. Dibaca publik, hanya ditulis/dihapus admin."
+    },
+    "/dokumentasi/{docId}": {
+      "schema": { "$ref": "#/entities/DokumentasiKegiatan" },
+      "description": "Galeri foto dokumentasi kegiatan sekolah publik. Dibaca publik, hanya diunggah/diedit/dihapus admin."
     }
   }
 }

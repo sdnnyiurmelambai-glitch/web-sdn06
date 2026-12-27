@@ -19,6 +19,7 @@ import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import type {
   AplikasiInternal,
   DataSekolah,
+  DokumentasiKegiatan,
   GuruTendik,
   KategoriGuru,
   KategoriPengumuman,
@@ -47,6 +48,7 @@ export interface LoadedSchoolState {
   data: DataSekolah;
   hasCloudProfile: boolean;
   hasCloudApps: boolean;
+  hasCloudDocs: boolean;
   guruUrutanMap: Record<string, number>;
 }
 
@@ -173,6 +175,7 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
   let merged: DataSekolah = DATA_SEKOLAH;
   let hasCloudProfile = false;
   let hasCloudApps = false;
+  let hasCloudDocs = false;
   const guruUrutanMap: Record<string, number> = {};
 
   try {
@@ -296,7 +299,54 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
     console.warn('Menggunakan daftar aplikasi internal bawaan:', error);
   }
 
-  return { data: merged, hasCloudProfile, hasCloudApps, guruUrutanMap };
+  try {
+    const dokQuery = query(
+      collection(db, 'dokumentasi'),
+      where('urutan', '>=', 0),
+      where('urutan', '<=', 9999),
+      limit(50)
+    );
+    const dokSnap = await getDocs(dokQuery);
+    if (!dokSnap.empty) {
+      hasCloudDocs = true;
+      const items = dokSnap.docs.map((d) => {
+        const raw = d.data() as {
+          judul: string;
+          keterangan: string;
+          tanggal: string;
+          fotoUrl: string;
+          urutan?: number;
+        };
+        return {
+          id: d.id,
+          judul: raw.judul,
+          keterangan: raw.keterangan,
+          tanggal: raw.tanggal,
+          fotoUrl: raw.fotoUrl,
+          urutan: typeof raw.urutan === 'number' ? raw.urutan : 99,
+        };
+      });
+      items.sort((a, b) => {
+        const dateCmp = b.tanggal.localeCompare(a.tanggal);
+        if (dateCmp !== 0) return dateCmp;
+        return a.urutan - b.urutan;
+      });
+      merged = {
+        ...merged,
+        dokumentasi: items.map(({ urutan: _u, ...rest }) => rest),
+      };
+    }
+  } catch (error) {
+    console.warn('Menggunakan dokumentasi kegiatan bawaan:', error);
+  }
+
+  return {
+    data: merged,
+    hasCloudProfile,
+    hasCloudApps,
+    hasCloudDocs,
+    guruUrutanMap,
+  };
 }
 
 export async function checkAdminAccess(user: User | null): Promise<boolean> {
@@ -532,6 +582,59 @@ export async function seedInitialAppsToCloud(
     await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function saveDokumentasi(
+  dok: Omit<DokumentasiKegiatan, 'id'>,
+  uid: string,
+  existingId?: string,
+  urutan = 10
+): Promise<string> {
+  const id = existingId
+    ? sanitizeDocId(existingId)
+    : sanitizeDocId(`dok-${dok.tanggal}-${dok.judul}-${Date.now().toString(36)}`);
+  const path = `dokumentasi/${id}`;
+  const docRef = doc(db, 'dokumentasi', id);
+
+  try {
+    if (existingId) {
+      await updateDoc(docRef, {
+        judul: dok.judul.trim(),
+        keterangan: dok.keterangan.trim(),
+        tanggal: dok.tanggal.trim(),
+        fotoUrl: dok.fotoUrl.trim(),
+        urutan: Math.max(0, Math.min(9999, Math.round(urutan))),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(docRef, {
+        judul: dok.judul.trim(),
+        keterangan: dok.keterangan.trim(),
+        tanggal: dok.tanggal.trim(),
+        fotoUrl: dok.fotoUrl.trim(),
+        urutan: Math.max(0, Math.min(9999, Math.round(urutan))),
+        authorId: uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    return id;
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      existingId ? OperationType.UPDATE : OperationType.CREATE,
+      path
+    );
+  }
+}
+
+export async function removeDokumentasi(id: string): Promise<void> {
+  const path = `dokumentasi/${id}`;
+  try {
+    await deleteDoc(doc(db, 'dokumentasi', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
 

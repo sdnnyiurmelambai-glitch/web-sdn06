@@ -279,4 +279,23 @@ export const DATA_SEKOLAH: DataSekolah = {
       aksiLabel: 'Buka SIDIA BERKAH',
     },
   ],
+
+  dokumentasi: [
+    {
+      id: 'dok-suasana-pagi',
+      judul: 'Suasana Pagi & Kedatangan Siswa',
+      keterangan:
+        'Aktivitas pagi di halaman SDN 06 Nyiur Melambai yang teduh dan asri sebelum kegiatan belajar mengajar dimulai bersama bapak dan ibu guru.',
+      tanggal: '2026-12-26',
+      fotoUrl: heroSekolahImg,
+    },
+    {
+      id: 'dok-sudut-baca',
+      judul: 'Pojok Literasi & Sudut Baca Terbuka',
+      keterangan:
+        'Siswa memanfaatkan sudut baca terbuka di teras sekolah untuk membaca buku cerita pilihan dan menumbuhkan kebiasaan literasi setiap hari.',
+      tanggal: '2026-12-11',
+      fotoUrl: sudutBacaImg,
+    },
+  ],
 };

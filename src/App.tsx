@@ -5,6 +5,8 @@ import { HeroSection } from './components/HeroSection';
 import { ProfilSection } from './components/ProfilSection';
 import { GuruSection } from './components/GuruSection';
 import { PengumumanSection } from './components/PengumumanSection';
+import { DokumentasiSection } from './components/DokumentasiSection';
+import { DokumentasiModal } from './components/DokumentasiModal';
 import { AplikasiInternalSection } from './components/AplikasiInternalSection';
 import { KontakFooter } from './components/KontakFooter';
 import { PortalGuruModal } from './components/PortalGuruModal';
@@ -16,17 +18,24 @@ import {
   checkAdminAccess,
   loadPublicSchoolData,
 } from './services/sekolahStore';
-import type { DataSekolah, Pengumuman } from './types/sekolah';
+import type {
+  DataSekolah,
+  DokumentasiKegiatan,
+  Pengumuman,
+} from './types/sekolah';
 import { buildWhatsAppUrl } from './utils/sekolah';
 
 export default function App() {
   const [schoolData, setSchoolData] = useState<DataSekolah>(DATA_SEKOLAH);
   const [hasCloudProfile, setHasCloudProfile] = useState(false);
   const [hasCloudApps, setHasCloudApps] = useState(false);
+  const [hasCloudDocs, setHasCloudDocs] = useState(false);
 
   const [portalOpen, setPortalOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [pengumumanAktif, setPengumumanAktif] = useState<Pengumuman | null>(null);
+  const [dokumentasiAktif, setDokumentasiAktif] =
+    useState<DokumentasiKegiatan | null>(null);
 
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -37,6 +46,7 @@ export default function App() {
     setSchoolData(result.data);
     setHasCloudProfile(result.hasCloudProfile);
     setHasCloudApps(result.hasCloudApps);
+    setHasCloudDocs(result.hasCloudDocs);
   }, []);
 
   useEffect(() => {
@@ -94,6 +104,11 @@ export default function App() {
           onSelectPengumuman={setPengumumanAktif}
         />
 
+        <DokumentasiSection
+          daftarDokumentasi={schoolData.dokumentasi}
+          onSelectItem={setDokumentasiAktif}
+        />
+
         <AplikasiInternalSection
           aplikasiInternal={schoolData.aplikasiInternal}
         />
@@ -120,6 +135,11 @@ export default function App() {
         onClose={() => setPengumumanAktif(null)}
       />
 
+      <DokumentasiModal
+        item={dokumentasiAktif}
+        onClose={() => setDokumentasiAktif(null)}
+      />
+
       <AdminDashboardModal
         open={adminOpen}
         onClose={() => setAdminOpen(false)}
@@ -128,6 +148,7 @@ export default function App() {
         isAdmin={isAdmin}
         hasCloudProfile={hasCloudProfile}
         hasCloudApps={hasCloudApps}
+        hasCloudDocs={hasCloudDocs}
         schoolData={schoolData}
         onDataUpdated={refreshSchoolData}
       />

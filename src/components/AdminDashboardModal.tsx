@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { AdminAplikasiTab } from './AdminAplikasiTab';
+import { AdminDokumentasiTab } from './AdminDokumentasiTab';
 import { auth, googleProvider } from '../lib/firebase';
 import {
   extractProfileDraft,
@@ -44,11 +45,18 @@ interface AdminDashboardModalProps {
   isAdmin: boolean;
   hasCloudProfile: boolean;
   hasCloudApps: boolean;
+  hasCloudDocs: boolean;
   schoolData: DataSekolah;
   onDataUpdated: () => Promise<void>;
 }
 
-type AdminTab = 'profil' | 'guru' | 'pengumuman' | 'aplikasi' | 'kontak';
+type AdminTab =
+  | 'profil'
+  | 'guru'
+  | 'pengumuman'
+  | 'dokumentasi'
+  | 'aplikasi'
+  | 'kontak';
 
 const KATEGORI_GURU_OPTIONS: KategoriGuru[] = [
   'Pimpinan',
@@ -71,6 +79,7 @@ export function AdminDashboardModal({
   isAdmin,
   hasCloudProfile,
   hasCloudApps,
+  hasCloudDocs,
   schoolData,
   onDataUpdated,
 }: AdminDashboardModalProps) {
@@ -546,6 +555,7 @@ export function AdminDashboardModal({
                     ['profil', 'Identitas & Profil'],
                     ['guru', 'Guru & Tendik'],
                     ['pengumuman', 'Pengumuman'],
+                    ['dokumentasi', 'Dokumentasi'],
                     ['aplikasi', 'Aplikasi Internal'],
                     ['kontak', 'Kontak'],
                   ] as [AdminTab, string][]
@@ -1156,7 +1166,18 @@ export function AdminDashboardModal({
                 </div>
               )}
 
-              {/* Tab 4: Aplikasi Internal */}
+              {/* Tab 4: Dokumentasi Kegiatan */}
+              {activeTab === 'dokumentasi' && (
+                <AdminDokumentasiTab
+                  userId={user.uid}
+                  dokumentasiList={schoolData.dokumentasi}
+                  hasCloudDocs={hasCloudDocs}
+                  onDataUpdated={onDataUpdated}
+                  onFeedback={(type, text) => setFeedback({ type, text })}
+                />
+              )}
+
+              {/* Tab 5: Aplikasi Internal */}
               {activeTab === 'aplikasi' && (
                 <AdminAplikasiTab
                   userId={user.uid}

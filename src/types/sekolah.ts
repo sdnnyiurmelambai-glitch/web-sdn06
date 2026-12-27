@@ -38,6 +38,14 @@ export interface AplikasiInternal {
   aksiLabel: string;
 }
 
+export interface DokumentasiKegiatan {
+  id: string;
+  judul: string;
+  keterangan: string;
+  tanggal: string; // Format ISO: YYYY-MM-DD
+  fotoUrl: string;
+}
+
 export interface DataSekolah {
   identitas: {
     nama: string;
@@ -79,4 +87,5 @@ export interface DataSekolah {
     email: string;
   };
   aplikasiInternal: AplikasiInternal[];
+  dokumentasi: DokumentasiKegiatan[];
 }

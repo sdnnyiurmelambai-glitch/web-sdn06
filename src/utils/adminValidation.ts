@@ -1,5 +1,6 @@
 import type {
   AplikasiInternal,
+  DokumentasiKegiatan,
   GuruTendik,
   KategoriGuru,
   KategoriPengumuman,
@@ -44,6 +45,7 @@ const NPSN_REGEX = /^[0-9]{8}$/;
 const WA_REGEX = /^[0-9+\-\s]+$/;
 const DATE_REGEX = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
 const HTTPS_REGEX = /^https:\/\/.+/;
+const IMAGE_DATA_URL_REGEX = /^data:image\/(jpeg|png|webp);base64,.+/;
 
 const VALID_KATEGORI_GURU: KategoriGuru[] = [
   'Pimpinan',
@@ -176,6 +178,31 @@ export function validateAplikasiInternal(
   }
   if (draft.aksiLabel.trim().length < 2 || draft.aksiLabel.trim().length > 50) {
     return 'Label tombol wajib diisi (2–50 karakter).';
+  }
+  return null;
+}
+
+export function validateDokumentasi(
+  draft: Omit<DokumentasiKegiatan, 'id'>
+): string | null {
+  if (draft.judul.trim().length < 2 || draft.judul.trim().length > 120) {
+    return 'Judul kegiatan wajib diisi (2–120 karakter).';
+  }
+  if (draft.keterangan.trim().length < 5 || draft.keterangan.trim().length > 400) {
+    return 'Keterangan kegiatan wajib diisi (5–400 karakter).';
+  }
+  if (!DATE_REGEX.test(draft.tanggal.trim())) {
+    return 'Tanggal kegiatan wajib menggunakan format YYYY-MM-DD.';
+  }
+  const foto = draft.fotoUrl.trim();
+  if (foto.length < 20) {
+    return 'Foto kegiatan wajib diunggah terlebih dahulu.';
+  }
+  if (foto.length > 750_000) {
+    return 'Ukuran foto terlalu besar setelah dikompresi. Pilih foto lain yang lebih ringan.';
+  }
+  if (!IMAGE_DATA_URL_REGEX.test(foto) && !HTTPS_REGEX.test(foto)) {
+    return 'Format foto tidak valid. Gunakan file JPG, PNG, atau WebP.';
   }
   return null;
 }

@@ -5,11 +5,13 @@ import {
   normalizeLinesToList,
   sanitizeDocId,
   validateAplikasiInternal,
+  validateDokumentasi,
   validateGuru,
   validatePengumuman,
   validateSchoolProfile,
   type SchoolProfileDraft,
 } from './adminValidation';
+import { estimateDataUrlBytes, formatBytesLabel } from './imageUpload';
 
 const VALID_PROFILE: SchoolProfileDraft = {
   nama: 'SDN 06 Nyiur Melambai',
@@ -142,4 +144,70 @@ test('validateAplikasiInternal accepts valid HTTPS app and rejects invalid field
     }),
     null
   );
+});
+
+test('validateDokumentasi accepts valid data URL or HTTPS image and rejects invalid inputs', () => {
+  const sampleDataUrl = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/';
+  assert.equal(
+    validateDokumentasi({
+      judul: 'Jumat Bersih & Penataan Sudut Baca',
+      keterangan: 'Kegiatan gotong royong membersihkan taman sekolah bersama siswa.',
+      tanggal: '2026-12-11',
+      fotoUrl: sampleDataUrl,
+    }),
+    null
+  );
+  assert.equal(
+    validateDokumentasi({
+      judul: 'Upacara Hari Senin',
+      keterangan: 'Seluruh siswa mengikuti upacara bendera dengan tertib.',
+      tanggal: '2027-01-04',
+      fotoUrl: 'https://example.com/foto-upacara.jpg',
+    }),
+    null
+  );
+  assert.notEqual(
+    validateDokumentasi({
+      judul: 'A',
+      keterangan: 'Keterangan valid kegiatan.',
+      tanggal: '2026-12-11',
+      fotoUrl: sampleDataUrl,
+    }),
+    null
+  );
+  assert.notEqual(
+    validateDokumentasi({
+      judul: 'Kegiatan Valid',
+      keterangan: 'Keterangan valid kegiatan.',
+      tanggal: '11-12-2026',
+      fotoUrl: sampleDataUrl,
+    }),
+    null
+  );
+  assert.notEqual(
+    validateDokumentasi({
+      judul: 'Kegiatan Valid',
+      keterangan: 'Keterangan valid kegiatan.',
+      tanggal: '2026-12-11',
+      fotoUrl: 'javascript:alert(1)',
+    }),
+    null
+  );
+  assert.notEqual(
+    validateDokumentasi({
+      judul: 'Kegiatan Valid',
+      keterangan: 'Keterangan valid kegiatan.',
+      tanggal: '2026-12-11',
+      fotoUrl: '',
+    }),
+    null
+  );
+});
+
+test('estimateDataUrlBytes and formatBytesLabel return accurate readable sizes', () => {
+  assert.equal(estimateDataUrlBytes('data:image/jpeg;base64,YWJj'), 3);
+  assert.equal(estimateDataUrlBytes('invalid'), 0);
+  assert.equal(formatBytesLabel(512), '512 B');
+  assert.equal(formatBytesLabel(2048), '2 KB');
+  assert.equal(formatBytesLabel(1572864), '1.5 MB');
 });
