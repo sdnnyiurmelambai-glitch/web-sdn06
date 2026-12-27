@@ -1,0 +1,6 @@
+{
+  "name": "SDN 06 Nyiur Melambai",
+  "description": "Website profil resmi, informasi guru, pengumuman sekolah, dan pintu akses aplikasi internal Didik.In serta SIDIA BERKAH untuk SDN 06 Nyiur Melambai.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

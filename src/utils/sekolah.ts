@@ -1,0 +1,103 @@
+import type {
+  FilterGuru,
+  FilterPengumuman,
+  GuruTendik,
+  Pengumuman,
+} from '../types/sekolah';
+
+const TITLE_PREFIX_PATTERN = /^(h\.?|hj\.?|drs\.?|dra\.?|ir\.?|prof\.?)\s+/i;
+
+const NAMA_BULAN_ID = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+];
+
+/**
+ * Mengambil 2 huruf inisial dari nama lengkap tanpa gelar akademik maupun gelar keagamaan.
+ */
+export function getInitials(namaLengkap: string): string {
+  const tanpaGelarBelakang = namaLengkap.split(',')[0].trim();
+  let bersih = tanpaGelarBelakang;
+
+  while (TITLE_PREFIX_PATTERN.test(bersih)) {
+    bersih = bersih.replace(TITLE_PREFIX_PATTERN, '').trim();
+  }
+
+  const kata = bersih.split(/\s+/).filter(Boolean);
+  if (kata.length === 0) return 'SD';
+  if (kata.length === 1) return kata[0].slice(0, 2).toUpperCase();
+
+  return `${kata[0][0]}${kata[1][0]}`.toUpperCase();
+}
+
+/**
+ * Memfilter daftar guru & tenaga kependidikan berdasarkan kategori.
+ */
+export function filterGuru(
+  daftar: GuruTendik[],
+  kategori: FilterGuru
+): GuruTendik[] {
+  if (kategori === 'Semua') {
+    return daftar;
+  }
+  return daftar.filter((item) => item.kategori === kategori);
+}
+
+/**
+ * Memfilter daftar pengumuman berdasarkan kategori dan mengurutkan dari tanggal terbaru.
+ */
+export function filterPengumuman(
+  daftar: Pengumuman[],
+  kategori: FilterPengumuman
+): Pengumuman[] {
+  const hasil =
+    kategori === 'Semua'
+      ? [...daftar]
+      : daftar.filter((item) => item.kategori === kategori);
+
+  return hasil.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+}
+
+/**
+ * Mengubah format tanggal ISO (YYYY-MM-DD) menjadi format Indonesia (mis. 24 Desember 2026).
+ */
+export function formatTanggalIndonesia(isoDate: string): string {
+  const bagian = isoDate.split('-').map((val) => Number(val));
+  if (bagian.length !== 3 || bagian.some((n) => Number.isNaN(n))) {
+    return isoDate;
+  }
+
+  const [tahun, bulan, hari] = bagian;
+  if (bulan < 1 || bulan > 12 || hari < 1 || hari > 31) {
+    return isoDate;
+  }
+
+  return `${hari} ${NAMA_BULAN_ID[bulan - 1]} ${tahun}`;
+}
+
+/**
+ * Mengubah nomor WhatsApp Indonesia (08xx / +628xx / 628xx) menjadi tautan wa.me resmi.
+ */
+export function buildWhatsAppUrl(nomor: string, pesan: string): string {
+  let digit = nomor.replace(/\D/g, '');
+  if (digit.startsWith('0')) {
+    digit = `62${digit.slice(1)}`;
+  } else if (digit.startsWith('8')) {
+    digit = `62${digit}`;
+  }
+
+  const encodedMessage = encodeURIComponent(pesan.trim());
+  return encodedMessage
+    ? `https://wa.me/${digit}?text=${encodedMessage}`
+    : `https://wa.me/${digit}`;
+}

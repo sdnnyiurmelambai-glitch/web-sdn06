@@ -1,0 +1,82 @@
+export type KategoriGuru = 'Pimpinan' | 'Guru Kelas' | 'Guru Mapel' | 'Tendik';
+export type FilterGuru = 'Semua' | KategoriGuru;
+
+export type KategoriPengumuman = 'Info' | 'Libur' | 'Kegiatan';
+export type FilterPengumuman = 'Semua' | KategoriPengumuman;
+
+export interface GuruTendik {
+  id: string;
+  nama: string;
+  jabatan: string;
+  kategori: KategoriGuru;
+  keterangan: string;
+  accent?: 'emerald' | 'gold';
+}
+
+export interface Pengumuman {
+  id: string;
+  judul: string;
+  tanggal: string; // Format ISO: YYYY-MM-DD
+  kategori: KategoriPengumuman;
+  ringkasan: string;
+  isiLengkap: string[];
+  penulis: string;
+}
+
+export interface StatistikSekolah {
+  label: string;
+  nilai: string;
+  keterangan: string;
+}
+
+export interface AplikasiInternal {
+  id: string;
+  nama: string;
+  labelSingkat: string;
+  deskripsi: string;
+  url: string;
+  aksiLabel: string;
+}
+
+export interface DataSekolah {
+  identitas: {
+    nama: string;
+    tagline: string;
+    subjudulLokasi: string;
+    deskripsiSingkat: string;
+    tahunAjaran: string;
+    npsn: string;
+    akreditasi: string;
+    email: string;
+    fotoHero: string;
+    fotoHeroAlt: string;
+    fotoSudutBaca: string;
+    fotoSudutBacaAlt: string;
+  };
+  sambutanKepalaSekolah: {
+    nama: string;
+    jabatan: string;
+    foto: string;
+    fotoAlt: string;
+    salamPembuka: string;
+    paragraf: string[];
+    kutipanSingkat: string;
+  };
+  visiMisi: {
+    visi: string;
+    misi: string[];
+  };
+  statistik: StatistikSekolah[];
+  guruDanTendik: GuruTendik[];
+  pengumuman: Pengumuman[];
+  kontak: {
+    alamatBaris1: string;
+    alamatBaris2: string;
+    jamLayanan: string;
+    teleponTampil: string;
+    whatsappNomor: string;
+    whatsappPesanAwal: string;
+    email: string;
+  };
+  aplikasiInternal: AplikasiInternal[];
+}
