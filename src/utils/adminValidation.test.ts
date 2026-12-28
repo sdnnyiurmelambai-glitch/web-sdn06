@@ -4,6 +4,8 @@ import {
   isValidAdminEmail,
   normalizeLinesToList,
   sanitizeDocId,
+  validateAkunPenggunaCreate,
+  validateAkunPenggunaUpdate,
   validateAplikasiInternal,
   validateDokumentasi,
   validateGuru,
@@ -243,6 +245,57 @@ test('validateGuru validates optional fotoUrl safely', () => {
       keterangan: 'Kelas I–VI',
       accent: 'gold',
       fotoUrl: 'javascript:alert(1)',
+    }),
+    null
+  );
+});
+
+test('validateAkunPenggunaCreate and validateAkunPenggunaUpdate enforce safe non-admin account rules', () => {
+  assert.equal(
+    validateAkunPenggunaCreate({
+      displayName: 'Budi Santoso, S.Pd.SD',
+      email: 'budi.guru@sdn06.sch.id',
+      password: 'password123',
+      peran: 'Guru',
+      keterangan: 'Wali Kelas IV',
+    }),
+    null
+  );
+  assert.notEqual(
+    validateAkunPenggunaCreate({
+      displayName: 'Admin Duplikat',
+      email: 'sdnnyiurmelambai@gmail.com',
+      password: 'password123',
+      peran: 'Operator',
+      keterangan: '',
+    }),
+    null
+  );
+  assert.notEqual(
+    validateAkunPenggunaCreate({
+      displayName: 'Siti',
+      email: 'siti@sdn06.sch.id',
+      password: '123',
+      peran: 'Guru',
+      keterangan: '',
+    }),
+    null
+  );
+  assert.equal(
+    validateAkunPenggunaUpdate({
+      displayName: 'Siti Rahmah, S.Ag.',
+      peran: 'Tendik',
+      keterangan: 'Tata Usaha',
+      aktif: false,
+    }),
+    null
+  );
+  assert.notEqual(
+    validateAkunPenggunaUpdate({
+      displayName: 'A',
+      peran: 'Pengguna',
+      keterangan: '',
+      aktif: true,
     }),
     null
   );

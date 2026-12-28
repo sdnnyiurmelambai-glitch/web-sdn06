@@ -99,3 +99,24 @@ export interface DataSekolah {
   aplikasiInternal: AplikasiInternal[];
   dokumentasi: DokumentasiKegiatan[];
 }
+
+export type SectionId =
+  | 'beranda'
+  | 'profil'
+  | 'guru'
+  | 'pengumuman'
+  | 'dokumentasi'
+  | 'aplikasi'
+  | 'kontak';
+
+export type PeranPengguna = 'Guru' | 'Tendik' | 'Operator' | 'Pengguna';
+
+export interface AkunPengguna {
+  id: string;
+  email: string;
+  displayName: string;
+  peran: PeranPengguna;
+  keterangan: string;
+  aktif: boolean;
+}
+

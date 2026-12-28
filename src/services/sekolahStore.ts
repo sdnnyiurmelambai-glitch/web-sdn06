@@ -238,7 +238,7 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
       }
     });
   } catch (error) {
-    console.warn('Menggunakan foto halaman bawaan:', error);
+    console.warn('Gagal memuat foto halaman dari cloud:', error);
   }
 
   try {
@@ -393,7 +393,7 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
       };
     }
   } catch (error) {
-    console.warn('Menggunakan dokumentasi kegiatan bawaan:', error);
+    console.warn('Gagal memuat dokumentasi kegiatan dari cloud:', error);
   }
 
   return {

@@ -158,11 +158,10 @@ export function AdminDokumentasiTab({
 
   return (
     <div className="mt-6 space-y-6">
-      {!hasCloudDocs && (
+      {!hasCloudDocs && dokumentasiList.length === 0 && (
         <div className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-950 ring-1 ring-amber-200">
-          Saat ini halaman publik masih menampilkan foto contoh bawaan. Unggah
-          foto kegiatan pertama Anda di formulir bawah untuk mulai menggunakan
-          galeri dokumentasi sekolah.
+          Belum ada foto dokumentasi kegiatan. Unggah foto pertama Anda melalui
+          formulir di bawah agar tampil di halaman Dokumentasi sekolah.
         </div>
       )}
 
@@ -323,10 +322,14 @@ export function AdminDokumentasiTab({
       {/* Daftar Dokumentasi Saat Ini */}
       <div className="space-y-3">
         <h3 className="text-sm font-semibold text-[#0F1F18]">
-          {hasCloudDocs
-            ? `Daftar Dokumentasi Tersimpan (${dokumentasiList.length})`
-            : `Foto Contoh Saat Ini (${dokumentasiList.length})`}
+          Daftar Dokumentasi Tersimpan ({dokumentasiList.length})
         </h3>
+
+        {dokumentasiList.length === 0 && (
+          <p className="rounded-xl border border-dashed border-emerald-950/15 bg-[#F5F7F5] px-4 py-6 text-center text-sm text-[#465A50]">
+            Belum ada foto kegiatan yang diunggah.
+          </p>
+        )}
 
         {dokumentasiList.map((item) => (
           <div
@@ -345,7 +348,6 @@ export function AdminDokumentasiTab({
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium text-emerald-700">
                 {formatTanggalIndonesia(item.tanggal)}
-                {!hasCloudDocs && ' · Contoh bawaan'}
               </p>
               <p className="truncate text-sm font-bold text-[#0F1F18]">
                 {item.judul}

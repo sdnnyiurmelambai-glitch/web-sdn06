@@ -5,6 +5,7 @@ import type {
   KategoriGuru,
   KategoriPengumuman,
   Pengumuman,
+  PeranPengguna,
 } from '../types/sekolah';
 
 export const ADMIN_BOOTSTRAP_EMAIL = 'sdnnyiurmelambai@gmail.com';
@@ -215,3 +216,70 @@ export function validateDokumentasi(
   }
   return null;
 }
+
+const VALID_PERAN_PENGGUNA: PeranPengguna[] = [
+  'Guru',
+  'Tendik',
+  'Operator',
+  'Pengguna',
+];
+
+const SIMPLE_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export interface AkunPenggunaCreateDraft {
+  displayName: string;
+  email: string;
+  password: string;
+  peran: PeranPengguna;
+  keterangan: string;
+}
+
+export interface AkunPenggunaUpdateDraft {
+  displayName: string;
+  peran: PeranPengguna;
+  keterangan: string;
+  aktif: boolean;
+}
+
+export function validateAkunPenggunaCreate(
+  draft: AkunPenggunaCreateDraft
+): string | null {
+  const nama = draft.displayName.trim();
+  const email = draft.email.trim().toLowerCase();
+  if (nama.length < 2 || nama.length > 120) {
+    return 'Nama lengkap wajib diisi (2–120 karakter).';
+  }
+  if (!SIMPLE_EMAIL_REGEX.test(email) || email.length > 120) {
+    return 'Format email tidak valid.';
+  }
+  if (email === ADMIN_BOOTSTRAP_EMAIL) {
+    return 'Email tersebut sudah terdaftar sebagai admin utama sekolah.';
+  }
+  if (draft.password.length < 6 || draft.password.length > 64) {
+    return 'Kata sandi awal minimal 6 karakter dan maksimal 64 karakter.';
+  }
+  if (!VALID_PERAN_PENGGUNA.includes(draft.peran)) {
+    return 'Peran pengguna harus Guru, Tendik, Operator, atau Pengguna.';
+  }
+  if (draft.keterangan.trim().length > 140) {
+    return 'Keterangan maksimal 140 karakter.';
+  }
+  return null;
+}
+
+export function validateAkunPenggunaUpdate(
+  draft: AkunPenggunaUpdateDraft
+): string | null {
+  const nama = draft.displayName.trim();
+  if (nama.length < 2 || nama.length > 120) {
+    return 'Nama lengkap wajib diisi (2–120 karakter).';
+  }
+  if (!VALID_PERAN_PENGGUNA.includes(draft.peran)) {
+    return 'Peran pengguna harus Guru, Tendik, Operator, atau Pengguna.';
+  }
+  if (draft.keterangan.trim().length > 140) {
+    return 'Keterangan maksimal 140 karakter.';
+  }
+  return null;
+}
+

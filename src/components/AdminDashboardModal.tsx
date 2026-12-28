@@ -10,6 +10,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { AdminAkunTab } from './AdminAkunTab';
 import { AdminAplikasiTab } from './AdminAplikasiTab';
 import { AdminDokumentasiTab } from './AdminDokumentasiTab';
 import { AdminMediaTab } from './AdminMediaTab';
@@ -25,6 +26,7 @@ import {
   seedInitialDataToCloud,
 } from '../services/sekolahStore';
 import type {
+  AkunPengguna,
   DataSekolah,
   GuruTendik,
   KategoriGuru,
@@ -54,6 +56,7 @@ interface AdminDashboardModalProps {
   user: User | null;
   authReady: boolean;
   isAdmin: boolean;
+  memberAccount: AkunPengguna | null;
   hasCloudProfile: boolean;
   hasCloudApps: boolean;
   hasCloudDocs: boolean;
@@ -69,6 +72,7 @@ type AdminTab =
   | 'pengumuman'
   | 'dokumentasi'
   | 'aplikasi'
+  | 'akun'
   | 'kontak';
 
 const KATEGORI_GURU_OPTIONS: KategoriGuru[] = [
@@ -90,6 +94,7 @@ export function AdminDashboardModal({
   user,
   authReady,
   isAdmin,
+  memberAccount,
   hasCloudProfile,
   hasCloudApps,
   hasCloudDocs,
@@ -532,18 +537,42 @@ export function AdminDashboardModal({
             /* Layar Ditolak untuk Akun Non-Admin */
             <div className="mx-auto max-w-md py-8 text-center">
               <h3 className="font-display text-2xl font-bold text-[#0F1F18]">
-                Akses Terbatas
+                Akses Khusus Admin
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-[#465A50]">
-                Akun <strong className="text-[#0F1F18]">{user.email}</strong> tidak terdaftar sebagai pengelola SDN 06 Nyiur Melambai. Silakan masuk menggunakan akun resmi{' '}
-                <strong className="text-[#0F1F18]">{ADMIN_BOOTSTRAP_EMAIL}</strong>.
+                {memberAccount ? (
+                  <>
+                    Halo{' '}
+                    <strong className="text-[#0F1F18]">
+                      {memberAccount.displayName}
+                    </strong>{' '}
+                    (peran{' '}
+                    <strong className="text-emerald-800">
+                      {memberAccount.peran}
+                    </strong>
+                    ). Akun ini tidak memiliki izin untuk mengubah pengaturan website. Pengelolaan penuh khusus untuk akun admin{' '}
+                    <strong className="text-[#0F1F18]">
+                      {ADMIN_BOOTSTRAP_EMAIL}
+                    </strong>
+                    .
+                  </>
+                ) : (
+                  <>
+                    Akun <strong className="text-[#0F1F18]">{user.email}</strong>{' '}
+                    tidak terdaftar sebagai pengelola SDN 06 Nyiur Melambai. Silakan masuk menggunakan akun resmi{' '}
+                    <strong className="text-[#0F1F18]">
+                      {ADMIN_BOOTSTRAP_EMAIL}
+                    </strong>
+                    .
+                  </>
+                )}
               </p>
               <button
                 type="button"
                 onClick={handleLogout}
                 className="mt-6 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
               >
-                Ganti Akun Google
+                Keluar / Ganti Akun
               </button>
             </div>
           ) : (
@@ -599,6 +628,7 @@ export function AdminDashboardModal({
                     ['pengumuman', 'Pengumuman'],
                     ['dokumentasi', 'Dokumentasi'],
                     ['aplikasi', 'Aplikasi Internal'],
+                    ['akun', 'Akun Pengguna'],
                     ['kontak', 'Kontak'],
                   ] as [AdminTab, string][]
                 ).map(([key, label]) => (
@@ -1321,7 +1351,15 @@ export function AdminDashboardModal({
                 />
               )}
 
-              {/* Tab 5: Kontak */}
+              {/* Tab 6: Akun Pengguna (Non-Admin) */}
+              {activeTab === 'akun' && (
+                <AdminAkunTab
+                  adminUid={user.uid}
+                  onFeedback={(type, text) => setFeedback({ type, text })}
+                />
+              )}
+
+              {/* Tab 7: Kontak */}
               {activeTab === 'kontak' && (
                 <form onSubmit={handleSaveProfile} className="mt-6 space-y-4">
                   <label className={labelClass}>

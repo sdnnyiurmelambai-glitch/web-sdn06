@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent } from 'react';
-import { ImageOff, RotateCcw, Trash2, Upload } from 'lucide-react';
+import { ImageOff, Trash2, Upload } from 'lucide-react';
 import { resetSchoolMedia, saveSchoolMedia } from '../services/sekolahStore';
 import type {
   DataSekolah,
@@ -39,7 +39,7 @@ const SLOT_ITEMS: SlotMeta[] = [
     aspectClass: 'aspect-[16/9]',
     objectPosClass: 'object-center',
     deleteHint:
-      'Jika dihapus, bagian Beranda akan menampilkan latar belakang hijau emerald polos.',
+      'Tanpa foto, bagian Beranda menampilkan latar belakang hijau emerald polos.',
   },
   {
     slot: 'kepala',
@@ -49,7 +49,7 @@ const SLOT_ITEMS: SlotMeta[] = [
     aspectClass: 'aspect-[3/4] max-w-[200px]',
     objectPosClass: 'object-top',
     deleteHint:
-      'Jika dihapus, foto akan digantikan lingkaran inisial nama Kepala Sekolah.',
+      'Tanpa foto, ditampilkan lingkaran inisial nama Kepala Sekolah.',
   },
   {
     slot: 'sudut-baca',
@@ -59,7 +59,7 @@ const SLOT_ITEMS: SlotMeta[] = [
     aspectClass: 'aspect-[4/3]',
     objectPosClass: 'object-center',
     deleteHint:
-      'Jika dihapus, foto Sudut Baca disembunyikan sehingga Visi & Misi tampil penuh.',
+      'Tanpa foto, bagian Visi & Misi tampil penuh tanpa kotak foto.',
   },
 ];
 
@@ -111,29 +111,15 @@ export function AdminMediaTab({
     }
   };
 
-  const handleHideDelete = async (slot: SchoolMediaSlot, title: string) => {
+  const handleDeletePhoto = async (slot: SchoolMediaSlot, title: string) => {
     setBusySlot(slot);
     try {
-      await saveSchoolMedia(slot, '', true, userId);
+      await resetSchoolMedia(slot);
       await onDataUpdated();
       setConfirmDeleteSlot(null);
       onFeedback('success', `${title} berhasil dihapus dari tampilan.`);
     } catch {
       onFeedback('error', `Gagal menghapus ${title}.`);
-    } finally {
-      setBusySlot(null);
-    }
-  };
-
-  const handleRestoreDefault = async (slot: SchoolMediaSlot, title: string) => {
-    setBusySlot(slot);
-    setConfirmDeleteSlot(null);
-    try {
-      await resetSchoolMedia(slot);
-      await onDataUpdated();
-      onFeedback('success', `${title} dikembalikan ke foto bawaan.`);
-    } catch {
-      onFeedback('error', `Gagal mengembalikan ${title} ke bawaan.`);
     } finally {
       setBusySlot(null);
     }
@@ -151,13 +137,10 @@ export function AdminMediaTab({
           const override = mediaOverrides[meta.slot];
           const currentSrc = getCurrentSrc(meta.slot);
           const isBusy = busySlot === meta.slot;
-          const isHidden = override?.hidden === true;
-          const isCustom = Boolean(override && !override.hidden && override.fotoUrl);
-          const statusLabel = isHidden
-            ? 'Dihapus / Disembunyikan'
-            : isCustom
-              ? 'Foto kustom aktif'
-              : 'Menggunakan foto bawaan';
+          const isCustom = Boolean(
+            currentSrc && override && !override.hidden && override.fotoUrl
+          );
+          const statusLabel = isCustom ? 'Foto aktif' : 'Belum ada foto';
 
           const inputId = `media-upload-${meta.slot}`;
 
@@ -231,11 +214,11 @@ export function AdminMediaTab({
                       </span>
                     </label>
 
-                    {!isHidden && (
-                      confirmDeleteSlot === meta.slot ? (
+                    {currentSrc &&
+                      (confirmDeleteSlot === meta.slot ? (
                         <button
                           type="button"
-                          onClick={() => handleHideDelete(meta.slot, meta.title)}
+                          onClick={() => handleDeletePhoto(meta.slot, meta.title)}
                           disabled={isBusy}
                           className="inline-flex min-h-[40px] cursor-pointer items-center rounded-lg bg-red-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
                         >
@@ -251,20 +234,7 @@ export function AdminMediaTab({
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Hapus Foto</span>
                         </button>
-                      )
-                    )}
-
-                    {override && (
-                      <button
-                        type="button"
-                        onClick={() => handleRestoreDefault(meta.slot, meta.title)}
-                        disabled={isBusy}
-                        className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-950/15 bg-white px-3.5 py-2 text-xs font-semibold text-[#2F443A] hover:bg-emerald-50 disabled:opacity-60"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Gunakan Bawaan</span>
-                      </button>
-                    )}
+                      ))}
                   </div>
                 </div>
               </div>

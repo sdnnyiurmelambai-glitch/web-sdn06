@@ -1,12 +1,13 @@
 import { ArrowDownRight } from 'lucide-react';
-import type { DataSekolah } from '../types/sekolah';
+import type { DataSekolah, SectionId } from '../types/sekolah';
 import { ResilientImage } from './ResilientImage';
 
 interface HeroSectionProps {
   identitas: DataSekolah['identitas'];
+  onNavigate: (section: SectionId) => void;
 }
 
-export function HeroSection({ identitas }: HeroSectionProps) {
+export function HeroSection({ identitas, onNavigate }: HeroSectionProps) {
   return (
     <section
       id="beranda"
@@ -58,6 +59,10 @@ export function HeroSection({ identitas }: HeroSectionProps) {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
             <a
               href="#pengumuman"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('pengumuman');
+              }}
               className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-amber-400 px-6 py-3 text-sm font-bold text-emerald-950 transition-colors duration-150 hover:bg-amber-300 active:bg-amber-500 sm:text-[15px]"
             >
               <span>Info Terbaru</span>

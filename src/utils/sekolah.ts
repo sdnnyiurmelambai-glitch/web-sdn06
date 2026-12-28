@@ -3,6 +3,7 @@ import type {
   FilterPengumuman,
   GuruTendik,
   Pengumuman,
+  SectionId,
 } from '../types/sekolah';
 
 const TITLE_PREFIX_PATTERN = /^(h\.?|hj\.?|drs\.?|dra\.?|ir\.?|prof\.?)\s+/i;
@@ -101,3 +102,25 @@ export function buildWhatsAppUrl(nomor: string, pesan: string): string {
     ? `https://wa.me/${digit}?text=${encodedMessage}`
     : `https://wa.me/${digit}`;
 }
+
+export const SECTION_IDS: SectionId[] = [
+  'beranda',
+  'profil',
+  'guru',
+  'pengumuman',
+  'dokumentasi',
+  'aplikasi',
+  'kontak',
+];
+
+/**
+ * Mengubah hash URL (mis. "#profil") menjadi SectionId yang valid, default "beranda".
+ */
+export function parseSectionId(hash: string): SectionId {
+  const clean = hash.replace(/^#/, '').trim().toLowerCase();
+  if ((SECTION_IDS as string[]).includes(clean)) {
+    return clean as SectionId;
+  }
+  return 'beranda';
+}
+

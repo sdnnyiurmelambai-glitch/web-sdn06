@@ -11,9 +11,6 @@
  * data resmi sekolah sebelum deploy ke GitHub Pages.
  */
 
-import heroSekolahImg from '../assets/images/hero_sdn_nyiur_1798388781054.jpg';
-import kepalaSekolahImg from '../assets/images/kepala_sekolah_portrait_1798388782688.jpg';
-import sudutBacaImg from '../assets/images/sudut_baca_sekolah_1798388779802.jpg';
 import type { DataSekolah } from '../types/sekolah';
 
 export const DATA_SEKOLAH: DataSekolah = {
@@ -27,10 +24,10 @@ export const DATA_SEKOLAH: DataSekolah = {
     npsn: '30100638',
     akreditasi: 'B',
     email: 'sdnnyiurmelambai@gmail.com',
-    fotoHero: heroSekolahImg,
+    fotoHero: '',
     fotoHeroAlt:
       'Gedung SDN 06 Nyiur Melambai berwarna putih bersih dengan atap hijau dikelilingi pohon kelapa di pagi hari',
-    fotoSudutBaca: sudutBacaImg,
+    fotoSudutBaca: '',
     fotoSudutBacaAlt:
       'Sudut baca terbuka SDN 06 Nyiur Melambai yang teduh dengan bangku kayu dan rak buku cerita anak',
   },
@@ -38,7 +35,7 @@ export const DATA_SEKOLAH: DataSekolah = {
   sambutanKepalaSekolah: {
     nama: 'Hj. Ratna Sari Dewi, S.Pd.SD',
     jabatan: 'Kepala SDN 06 Nyiur Melambai',
-    foto: kepalaSekolahImg,
+    foto: '',
     fotoAlt: 'Foto Hj. Ratna Sari Dewi, S.Pd.SD, Kepala SDN 06 Nyiur Melambai',
     salamPembuka: 'Assalamu’alaikum warahmatullahi wabarakatuh, salam sejahtera untuk kita semua.',
     paragraf: [
@@ -280,22 +277,5 @@ export const DATA_SEKOLAH: DataSekolah = {
     },
   ],
 
-  dokumentasi: [
-    {
-      id: 'dok-suasana-pagi',
-      judul: 'Suasana Pagi & Kedatangan Siswa',
-      keterangan:
-        'Aktivitas pagi di halaman SDN 06 Nyiur Melambai yang teduh dan asri sebelum kegiatan belajar mengajar dimulai bersama bapak dan ibu guru.',
-      tanggal: '2026-12-26',
-      fotoUrl: heroSekolahImg,
-    },
-    {
-      id: 'dok-sudut-baca',
-      judul: 'Pojok Literasi & Sudut Baca Terbuka',
-      keterangan:
-        'Siswa memanfaatkan sudut baca terbuka di teras sekolah untuk membaca buku cerita pilihan dan menumbuhkan kebiasaan literasi setiap hari.',
-      tanggal: '2026-12-11',
-      fotoUrl: sudutBacaImg,
-    },
-  ],
+  dokumentasi: [],
 };

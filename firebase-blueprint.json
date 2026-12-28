@@ -201,6 +201,31 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["fotoUrl", "hidden", "authorId", "updatedAt"]
+    },
+    "AkunPengguna": {
+      "title": "AkunPengguna",
+      "description": "Akun login non-admin (Guru, Tendik, Operator, Pengguna) yang dibuat dan dikelola oleh admin sekolah. Tidak pernah menyimpan kata sandi.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "peran": { "type": "string", "enum": ["Guru", "Tendik", "Operator", "Pengguna"] },
+        "keterangan": { "type": "string", "maxLength": 140 },
+        "aktif": { "type": "boolean" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "email",
+        "displayName",
+        "peran",
+        "keterangan",
+        "aktif",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -231,6 +256,10 @@
     "/dokumentasi/{docId}": {
       "schema": { "$ref": "#/entities/DokumentasiKegiatan" },
       "description": "Galeri foto dokumentasi kegiatan sekolah publik. Dibaca publik, hanya diunggah/diedit/dihapus admin."
+    },
+    "/akunPengguna/{accountId}": {
+      "schema": { "$ref": "#/entities/AkunPengguna" },
+      "description": "Daftar akun login non-admin (Guru, Tendik, Operator, Pengguna). Terisolasi dari publik; pemilik hanya dapat membaca datanya sendiri, admin mengelola seluruh daftar."
     }
   }
 }

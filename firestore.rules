@@ -208,6 +208,26 @@ service cloud.firestore {
       data.updatedAt == request.time;
     }
 
+    function isValidAkunPengguna(data) {
+      return data.keys().hasAll([
+        'email', 'displayName', 'peran', 'keterangan', 'aktif',
+        'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'email', 'displayName', 'peran', 'keterangan', 'aktif',
+        'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      isBoundedString(data.email, 5, 120) &&
+      data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+      isBoundedString(data.displayName, 2, 120) &&
+      data.peran in ['Guru', 'Tendik', 'Operator', 'Pengguna'] &&
+      data.keterangan is string && data.keterangan.size() <= 140 &&
+      data.aktif is bool &&
+      isBoundedString(data.authorId, 1, 128) &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
     // === Aturan Koleksi ===
     // 1. Profil Sekolah Publik (configId: 'profile')
     match /schoolConfig/{configId} {
@@ -325,6 +345,27 @@ service cloud.firestore {
       allow delete: if isVerified() && isValidId(slotId) &&
         slotId in ['hero', 'kepala', 'sudut-baca'] &&
         isAdmin();
+    }
+
+    // 8. Daftar Akun Login Non-Admin (terisolasi dari publik, tanpa kata sandi)
+    match /akunPengguna/{accountId} {
+      allow get: if isValidId(accountId) && (isOwner(accountId) || isAdmin());
+      allow list: if isVerified() && isAdmin();
+      allow create: if isVerified() && isValidId(accountId) &&
+        isValidAkunPengguna(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() && isValidId(accountId) &&
+        isValidAkunPengguna(incoming()) &&
+        incoming().email == existing().email &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'peran', 'keterangan', 'aktif', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(accountId) && isAdmin();
     }
   }
 }

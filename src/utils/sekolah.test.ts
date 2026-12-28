@@ -6,6 +6,7 @@ import {
   filterPengumuman,
   formatTanggalIndonesia,
   getInitials,
+  parseSectionId,
 } from './sekolah';
 import type { GuruTendik, Pengumuman } from '../types/sekolah';
 
@@ -117,4 +118,14 @@ test('buildWhatsAppUrl normalizes Indonesian local and international numbers', (
     buildWhatsAppUrl('+62 812 3456 7890', 'Selamat pagi'),
     'https://wa.me/6281234567890?text=Selamat%20pagi'
   );
+});
+
+test('parseSectionId maps valid hashes and defaults unknown hashes to beranda', () => {
+  assert.equal(parseSectionId('#beranda'), 'beranda');
+  assert.equal(parseSectionId('#PROFIL'), 'profil');
+  assert.equal(parseSectionId('dokumentasi'), 'dokumentasi');
+  assert.equal(parseSectionId('#aplikasi'), 'aplikasi');
+  assert.equal(parseSectionId('#kontak'), 'kontak');
+  assert.equal(parseSectionId(''), 'beranda');
+  assert.equal(parseSectionId('#tidak-ada'), 'beranda');
 });

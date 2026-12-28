@@ -1,22 +1,64 @@
 import { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
+import type { SectionId } from '../types/sekolah';
 
 interface HeaderProps {
   schoolName: string;
+  activeSection: SectionId;
+  onSelectSection: (section: SectionId) => void;
   onOpenPortal: () => void;
 }
 
-const NAV_ITEMS = [
-  { label: 'Beranda', href: '#beranda' },
-  { label: 'Profil', href: '#profil' },
-  { label: 'Guru', href: '#guru' },
-  { label: 'Pengumuman', href: '#pengumuman' },
-  { label: 'Dokumentasi', href: '#dokumentasi' },
-  { label: 'Aplikasi', href: '#aplikasi' },
-  { label: 'Kontak', href: '#kontak' },
+interface NavItem {
+  id: SectionId;
+  label: string;
+  activeClass: string;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  {
+    id: 'beranda',
+    label: 'Beranda',
+    activeClass: 'bg-emerald-700 text-white shadow-xs',
+  },
+  {
+    id: 'profil',
+    label: 'Profil',
+    activeClass: 'bg-teal-700 text-white shadow-xs',
+  },
+  {
+    id: 'guru',
+    label: 'Guru',
+    activeClass: 'bg-amber-400 text-emerald-950 shadow-xs',
+  },
+  {
+    id: 'pengumuman',
+    label: 'Pengumuman',
+    activeClass: 'bg-sky-700 text-white shadow-xs',
+  },
+  {
+    id: 'dokumentasi',
+    label: 'Dokumentasi',
+    activeClass: 'bg-emerald-900 text-amber-200 shadow-xs',
+  },
+  {
+    id: 'aplikasi',
+    label: 'Aplikasi',
+    activeClass: 'bg-indigo-700 text-white shadow-xs',
+  },
+  {
+    id: 'kontak',
+    label: 'Kontak',
+    activeClass: 'bg-amber-600 text-white shadow-xs',
+  },
 ];
 
-export function Header({ schoolName, onOpenPortal }: HeaderProps) {
+export function Header({
+  schoolName,
+  activeSection,
+  onSelectSection,
+  onOpenPortal,
+}: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -38,8 +80,9 @@ export function Header({ schoolName, onOpenPortal }: HeaderProps) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const handleNavClick = () => {
+  const handleNavClick = (id: SectionId) => {
     setMobileOpen(false);
+    onSelectSection(id);
   };
 
   return (
@@ -50,30 +93,45 @@ export function Header({ schoolName, onOpenPortal }: HeaderProps) {
           : 'border-emerald-950/5 bg-white'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:gap-8 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:gap-6 lg:px-8">
         {/* Zona 1: Nama Sekolah satu baris */}
         <a
           href="#beranda"
-          onClick={handleNavClick}
+          onClick={(e) => {
+            e.preventDefault();
+            handleNavClick('beranda');
+          }}
           className="font-display min-w-0 truncate whitespace-nowrap text-[15px] font-bold tracking-tight text-emerald-800 sm:text-lg xl:text-xl"
         >
           {schoolName}
         </a>
 
-        {/* Zona 2: Navigasi desktop */}
+        {/* Zona 2: Navigasi desktop (hanya tab aktif berwarna) */}
         <nav
           aria-label="Navigasi utama"
-          className="hidden items-center gap-4 lg:flex xl:gap-6"
+          className="hidden items-center gap-1 lg:flex xl:gap-1.5"
         >
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="shrink-0 whitespace-nowrap py-2 text-[13px] font-medium text-[#2F443A] underline-offset-4 transition-colors duration-150 hover:text-emerald-700 hover:underline xl:text-sm"
-            >
-              {item.label}
-            </a>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick(item.id);
+                }}
+                className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] transition-colors duration-150 xl:px-3 xl:text-sm ${
+                  isActive
+                    ? `font-semibold ${item.activeClass}`
+                    : 'font-medium text-[#2F443A] hover:bg-emerald-50 hover:text-emerald-800'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
         </nav>
 
         {/* Zona 3: Satu tombol utama Portal Guru + tombol menu mobile/tablet */}
@@ -113,17 +171,28 @@ export function Header({ schoolName, onOpenPortal }: HeaderProps) {
           aria-label="Navigasi seluler"
           className="border-t border-emerald-950/10 bg-white px-4 pb-4 pt-2 lg:hidden"
         >
-          <div className="flex flex-col divide-y divide-emerald-950/5">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={handleNavClick}
-                className="flex min-h-[48px] items-center text-base font-medium text-[#0F1F18] transition-colors hover:text-emerald-700"
-              >
-                {item.label}
-              </a>
-            ))}
+          <div className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(item.id);
+                  }}
+                  className={`flex min-h-[46px] items-center rounded-lg px-3.5 text-base transition-colors ${
+                    isActive
+                      ? `font-semibold ${item.activeClass}`
+                      : 'font-medium text-[#0F1F18] hover:bg-emerald-50 hover:text-emerald-800'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
           </div>
         </nav>
       )}
