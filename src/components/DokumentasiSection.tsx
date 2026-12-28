@@ -17,7 +17,7 @@ export function DokumentasiSection({
       id="dokumentasi"
       className="border-t border-emerald-950/10 bg-[#F5F7F5] py-16 sm:py-24"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-emerald-700">
@@ -26,8 +26,8 @@ export function DokumentasiSection({
             <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-[#0F1F18] sm:text-4xl">
               Dokumentasi Kegiatan
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-[#465A50]">
-              Potret aktivitas belajar, pembiasaan karakter, dan kebersamaan warga SDN 06 Nyiur Melambai.
+            <p className="mt-2.5 text-base leading-relaxed text-[#465A50]">
+              Potret aktivitas belajar, pembiasaan karakter, dan kebersamaan warga SDN 06 Nyiur Melambai. Klik foto untuk melihat ukuran penuh dan keterangan lengkap.
             </p>
           </div>
           {daftarDokumentasi.length > 0 && (
@@ -38,7 +38,7 @@ export function DokumentasiSection({
         </div>
 
         {daftarDokumentasi.length === 0 ? (
-          <div className="mt-10 rounded-2xl border border-emerald-950/10 bg-white p-10 text-center">
+          <div className="mt-8 rounded-2xl border border-emerald-950/10 bg-white p-10 text-center">
             <p className="text-base font-medium text-[#0F1F18]">
               Belum ada foto dokumentasi kegiatan.
             </p>
@@ -49,19 +49,13 @@ export function DokumentasiSection({
         ) : (
           <div
             data-testid="dokumentasi-grid"
-            className={`mt-10 grid grid-cols-1 gap-6 ${
-              daftarDokumentasi.length === 1
-                ? 'max-w-xl'
-                : daftarDokumentasi.length === 2
-                  ? 'md:grid-cols-2'
-                  : 'md:grid-cols-2 lg:grid-cols-3'
-            }`}
+            className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5"
           >
             {daftarDokumentasi.map((item) => (
               <article
                 key={item.id}
                 data-testid="dokumentasi-card"
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-emerald-950/10 bg-white transition-colors duration-150 hover:border-emerald-700/35"
+                className="group flex h-full flex-col overflow-hidden rounded-xl border border-emerald-950/10 bg-white transition-colors duration-150 hover:border-emerald-700/40"
               >
                 <button
                   type="button"
@@ -69,32 +63,32 @@ export function DokumentasiSection({
                   aria-label={`Lihat foto lengkap: ${item.judul}`}
                   className="flex h-full cursor-pointer flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-700"
                 >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-emerald-950/5">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-emerald-950/5">
                     <ResilientImage
                       src={item.fotoUrl}
                       alt={item.judul}
                       fallbackTitle={item.judul}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
                     />
                     <span
                       aria-hidden="true"
-                      className="absolute bottom-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-emerald-950/70 text-white opacity-90 backdrop-blur-xs transition-opacity group-hover:opacity-100"
+                      className="absolute bottom-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-950/70 text-white opacity-0 backdrop-blur-xs transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
                     >
-                      <Maximize2 className="h-4 w-4" />
+                      <Maximize2 className="h-3.5 w-3.5" />
                     </span>
                   </div>
 
-                  <div className="flex flex-1 flex-col p-5 sm:p-6">
-                    <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
-                      <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                      <time dateTime={item.tanggal}>
+                  <div className="flex flex-1 flex-col p-3">
+                    <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                      <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <time dateTime={item.tanggal} className="truncate">
                         {formatTanggalIndonesia(item.tanggal)}
                       </time>
                     </p>
-                    <h3 className="font-display mt-2 text-xl font-bold tracking-tight text-[#0F1F18] group-hover:text-emerald-800">
+                    <h3 className="font-display mt-1 line-clamp-2 text-sm font-bold leading-snug tracking-tight text-[#0F1F18] group-hover:text-emerald-800">
                       {item.judul}
                     </h3>
-                    <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#465A50]">
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#465A50]">
                       {item.keterangan}
                     </p>
                   </div>
