@@ -10,6 +10,8 @@ export interface GuruTendik {
   jabatan: string;
   kategori: KategoriGuru;
   keterangan: string;
+  pangkatGolongan?: string;
+  nip?: string;
   accent?: 'emerald' | 'gold';
   fotoUrl?: string;
 }

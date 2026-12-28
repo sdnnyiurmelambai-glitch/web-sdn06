@@ -135,6 +135,12 @@ export function validateGuru(draft: Omit<GuruTendik, 'id'>): string | null {
   if (draft.keterangan.trim().length < 1 || draft.keterangan.trim().length > 140) {
     return 'Keterangan wajib diisi (1–140 karakter).';
   }
+  if (draft.pangkatGolongan && draft.pangkatGolongan.trim().length > 60) {
+    return 'Pangkat/Golongan maksimal 60 karakter.';
+  }
+  if (draft.nip && draft.nip.trim().length > 30) {
+    return 'NIP maksimal 30 karakter.';
+  }
   if (draft.fotoUrl && draft.fotoUrl.trim().length > 0) {
     const foto = draft.fotoUrl.trim();
     if (foto.length > 300_000) {

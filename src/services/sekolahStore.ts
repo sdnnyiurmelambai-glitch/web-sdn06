@@ -255,6 +255,8 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
           jabatan: string;
           kategori: KategoriGuru;
           keterangan: string;
+          pangkatGolongan?: unknown;
+          nip?: unknown;
           accent: 'emerald' | 'gold';
           fotoUrl?: unknown;
           urutan?: number;
@@ -265,12 +267,23 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
           typeof raw.fotoUrl === 'string' && raw.fotoUrl.trim().length > 0
             ? raw.fotoUrl.trim()
             : undefined;
+        const pangkatGolongan =
+          typeof raw.pangkatGolongan === 'string' &&
+          raw.pangkatGolongan.trim().length > 0
+            ? raw.pangkatGolongan.trim()
+            : undefined;
+        const nip =
+          typeof raw.nip === 'string' && raw.nip.trim().length > 0
+            ? raw.nip.trim()
+            : undefined;
         return {
           id: d.id,
           nama: raw.nama,
           jabatan: raw.jabatan,
           kategori: raw.kategori,
           keterangan: raw.keterangan,
+          ...(pangkatGolongan ? { pangkatGolongan } : {}),
+          ...(nip ? { nip } : {}),
           accent: (raw.accent === 'gold' ? 'gold' : 'emerald') as 'emerald' | 'gold',
           ...(fotoUrl ? { fotoUrl } : {}),
           urutan,
@@ -480,6 +493,8 @@ export async function saveGuru(
         jabatan: guru.jabatan.trim(),
         kategori: guru.kategori,
         keterangan: guru.keterangan.trim(),
+        pangkatGolongan: (guru.pangkatGolongan ?? '').trim(),
+        nip: (guru.nip ?? '').trim(),
         accent: guru.accent ?? 'emerald',
         fotoUrl: (guru.fotoUrl ?? '').trim(),
         urutan: typeof guru.urutan === 'number' ? guru.urutan : 50,
@@ -491,6 +506,8 @@ export async function saveGuru(
         jabatan: guru.jabatan.trim(),
         kategori: guru.kategori,
         keterangan: guru.keterangan.trim(),
+        pangkatGolongan: (guru.pangkatGolongan ?? '').trim(),
+        nip: (guru.nip ?? '').trim(),
         accent: guru.accent ?? 'emerald',
         fotoUrl: (guru.fotoUrl ?? '').trim(),
         urutan: typeof guru.urutan === 'number' ? guru.urutan : 50,

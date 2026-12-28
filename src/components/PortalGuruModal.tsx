@@ -2,10 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { signInWithEmailAndPassword, signOut, type User } from 'firebase/auth';
 import {
   ChevronDown,
-  ExternalLink,
   Eye,
   EyeOff,
-  FolderKanban,
   HelpCircle,
   KeyRound,
   LogOut,
@@ -19,13 +17,12 @@ import {
   sendMemberPasswordReset,
   translateAuthError,
 } from '../services/akunPenggunaStore';
-import type { AkunPengguna, AplikasiInternal } from '../types/sekolah';
+import type { AkunPengguna } from '../types/sekolah';
 
 interface PortalGuruModalProps {
   open: boolean;
   onClose: () => void;
   onOpenAdmin: () => void;
-  aplikasi: AplikasiInternal[];
   whatsappUrl: string;
   user: User | null;
   isAdmin: boolean;
@@ -36,18 +33,16 @@ export function PortalGuruModal({
   open,
   onClose,
   onOpenAdmin,
-  aplikasi,
   whatsappUrl,
   user,
   isAdmin,
   memberAccount,
 }: PortalGuruModalProps) {
   // Semua panel menu tertutup secara default: hanya satu yang terbuka saat diklik
-  const [activePanel, setActivePanel] = useState<'apps' | 'login' | 'help' | null>(null);
-  const appsOpen = activePanel === 'apps';
+  const [activePanel, setActivePanel] = useState<'login' | 'help' | null>(null);
   const loginOpen = activePanel === 'login';
   const helpOpen = activePanel === 'help';
-  const togglePanel = (panel: 'apps' | 'login' | 'help') => {
+  const togglePanel = (panel: 'login' | 'help') => {
     setActivePanel((prev) => (prev === panel ? null : panel));
   };
 
@@ -186,8 +181,8 @@ export function PortalGuruModal({
         </div>
 
         <p className="mt-2.5 text-sm leading-relaxed text-[#465A50]">
-          Pilih menu di bawah untuk membuka daftar aplikasi internal, masuk
-          dengan akun sekolah, atau menghubungi operator.
+          Pilih menu di bawah untuk masuk dengan akun sekolah atau menghubungi
+          operator.
         </p>
 
         {/* Status Login Aktif */}
@@ -253,85 +248,7 @@ export function PortalGuruModal({
 
         {/* Struktur Menu Klik-Untuk-Membuka */}
         <div className="mt-5 space-y-3">
-          {/* 1. Aplikasi Internal (di klik baru muncul) */}
-          <div className="overflow-hidden rounded-xl border border-emerald-950/10 bg-[#F5F7F5]">
-            <button
-              type="button"
-              onClick={() => togglePanel('apps')}
-              aria-expanded={appsOpen}
-              aria-controls="panel-aplikasi-internal"
-              className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-emerald-50/80"
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-700 text-white">
-                  <FolderKanban className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#0F1F18]">
-                    Aplikasi Internal Sekolah
-                  </p>
-                  <p className="truncate text-xs text-[#465A50]">
-                    Klik untuk melihat {aplikasi.length} tautan aplikasi (tab baru)
-                  </p>
-                </div>
-              </div>
-              <ChevronDown
-                className={`h-5 w-5 shrink-0 text-emerald-800 transition-transform duration-200 ${
-                  appsOpen ? 'rotate-180' : ''
-                }`}
-                aria-hidden="true"
-              />
-            </button>
-
-            {appsOpen && (
-              <div
-                id="panel-aplikasi-internal"
-                className="space-y-2.5 border-t border-emerald-950/10 bg-white p-3.5"
-              >
-                <p className="px-0.5 text-xs leading-relaxed text-[#465A50]">
-                  Pilih aplikasi internal SDN 06 Nyiur Melambai di bawah ini.
-                  Tautan akan terbuka di tab baru.
-                </p>
-
-                {aplikasi.length === 0 ? (
-                  <p className="rounded-lg bg-[#F5F7F5] px-3 py-4 text-center text-xs text-[#465A50]">
-                    Belum ada tautan aplikasi internal yang tersedia.
-                  </p>
-                ) : (
-                  aplikasi.map((app, index) => (
-                    <a
-                      key={app.id}
-                      href={app.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-start gap-3 rounded-xl border border-emerald-950/10 bg-[#F5F7F5] p-3.5 transition-colors hover:border-emerald-700/40 hover:bg-emerald-50/70"
-                    >
-                      <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-emerald-700/10 text-xs font-bold text-emerald-800">
-                        {index + 1}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-[#0F1F18]">
-                          {app.nama}
-                        </p>
-                        <p className="text-xs font-semibold text-emerald-700">
-                          {app.labelSingkat}
-                        </p>
-                        <p className="mt-1 text-xs leading-relaxed text-[#465A50]">
-                          {app.deskripsi}
-                        </p>
-                      </div>
-                      <ExternalLink
-                        className="mt-1 h-4 w-4 shrink-0 text-emerald-700"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  ))
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* 2. Masuk Akun Guru / Tendik / Operator (Non-Admin) */}
+          {/* 1. Masuk Akun Guru / Tendik / Operator (Non-Admin) */}
           {!user && (
             <div className="overflow-hidden rounded-xl border border-emerald-950/10 bg-[#F5F7F5]">
               <button
@@ -437,7 +354,7 @@ export function PortalGuruModal({
             </div>
           )}
 
-          {/* 3. Bantuan & Pengelola */}
+          {/* 2. Bantuan & Pengelola */}
           <div className="overflow-hidden rounded-xl border border-emerald-950/10 bg-[#F5F7F5]">
             <button
               type="button"

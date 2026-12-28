@@ -28,33 +28,33 @@ export function ProfilSection({
           </h2>
         </div>
 
-        {/* Kartu Statistik Ringkas (Full-width row) */}
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+        {/* Kartu Statistik Ringkas */}
+        <div className="mt-5 grid max-w-2xl grid-cols-3 gap-2.5 sm:gap-3">
           {statistik.map((item, idx) => (
             <div
               key={item.label}
-              className={`rounded-xl p-4 transition-colors sm:p-5 ${
+              className={`rounded-xl px-3 py-2.5 transition-colors sm:px-4 sm:py-3 ${
                 idx === 1
                   ? 'bg-emerald-700 text-white'
                   : 'border border-emerald-950/10 bg-[#F5F7F5] text-[#0F1F18]'
               }`}
             >
               <p
-                className={`text-xs font-medium sm:text-sm ${
+                className={`text-[11px] font-medium sm:text-xs ${
                   idx === 1 ? 'text-amber-300' : 'text-emerald-700'
                 }`}
               >
                 {item.label}
               </p>
               <p
-                className={`font-display tabular-nums mt-1.5 text-3xl font-bold tracking-tight sm:text-4xl ${
+                className={`font-display tabular-nums mt-0.5 text-xl font-bold tracking-tight sm:text-2xl ${
                   idx === 1 ? 'text-white' : 'text-[#0F1F18]'
                 }`}
               >
                 {item.nilai}
               </p>
               <p
-                className={`mt-1.5 text-xs leading-relaxed sm:text-sm ${
+                className={`mt-0.5 line-clamp-2 text-[10px] leading-snug sm:text-[11px] ${
                   idx === 1 ? 'text-emerald-50/90' : 'text-[#465A50]'
                 }`}
               >

@@ -43,9 +43,7 @@ export default function App() {
     Partial<Record<SchoolMediaSlot, SchoolMediaEntry>>
   >({});
 
-  const [activeSection, setActiveSection] = useState<SectionId>(() =>
-    typeof window !== 'undefined' ? parseSectionId(window.location.hash) : 'beranda'
-  );
+  const [activeSection, setActiveSection] = useState<SectionId>('beranda');
 
   const [portalOpen, setPortalOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
@@ -73,6 +71,14 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hash) {
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${window.location.search}`
+      );
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
     void testConnection();
     void refreshSchoolData();
     void refreshSiswaData();
@@ -203,7 +209,6 @@ export default function App() {
         open={portalOpen}
         onClose={() => setPortalOpen(false)}
         onOpenAdmin={() => setAdminOpen(true)}
-        aplikasi={schoolData.aplikasiInternal}
         whatsappUrl={whatsappUrl}
         user={user}
         isAdmin={isAdmin}

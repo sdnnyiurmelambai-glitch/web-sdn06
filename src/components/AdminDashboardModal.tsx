@@ -135,6 +135,8 @@ export function AdminDashboardModal({
     jabatan: '',
     kategori: 'Guru Kelas',
     keterangan: '',
+    pangkatGolongan: '',
+    nip: '',
     accent: 'emerald',
     fotoUrl: '',
   });
@@ -264,6 +266,8 @@ export function AdminDashboardModal({
       jabatan: guru.jabatan,
       kategori: guru.kategori,
       keterangan: guru.keterangan,
+      pangkatGolongan: guru.pangkatGolongan ?? '',
+      nip: guru.nip ?? '',
       accent: guru.accent ?? 'emerald',
       fotoUrl: guru.fotoUrl ?? '',
     });
@@ -278,6 +282,8 @@ export function AdminDashboardModal({
       jabatan: '',
       kategori: 'Guru Kelas',
       keterangan: '',
+      pangkatGolongan: '',
+      nip: '',
       accent: 'emerald',
       fotoUrl: '',
     });
@@ -967,6 +973,36 @@ export function AdminDashboardModal({
                         </select>
                       </label>
                       <label className={labelClass}>
+                        Pangkat / Golongan (Opsional)
+                        <input
+                          className={inputClass}
+                          value={guruForm.pangkatGolongan ?? ''}
+                          maxLength={60}
+                          placeholder="Mis. Penata / III-c"
+                          onChange={(e) =>
+                            setGuruForm({
+                              ...guruForm,
+                              pangkatGolongan: e.target.value,
+                            })
+                          }
+                        />
+                      </label>
+                      <label className={labelClass}>
+                        NIP (Opsional)
+                        <input
+                          className={`${inputClass} tabular-nums`}
+                          value={guruForm.nip ?? ''}
+                          maxLength={30}
+                          placeholder="Mis. 19850101 201001 1 001"
+                          onChange={(e) =>
+                            setGuruForm({
+                              ...guruForm,
+                              nip: e.target.value,
+                            })
+                          }
+                        />
+                      </label>
+                      <label className={labelClass}>
                         Warna Avatar Inisial
                         <select
                           className={inputClass}
@@ -1112,6 +1148,16 @@ export function AdminDashboardModal({
                             <p className="text-xs text-[#465A50]">
                               {guru.jabatan} · {guru.kategori}
                             </p>
+                            {(guru.pangkatGolongan || guru.nip) && (
+                              <p className="mt-0.5 truncate text-[11px] text-[#465A50]/90 tabular-nums">
+                                {[
+                                  guru.pangkatGolongan,
+                                  guru.nip ? `NIP ${guru.nip}` : '',
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </p>
+                            )}
                           </div>
                         </div>
 

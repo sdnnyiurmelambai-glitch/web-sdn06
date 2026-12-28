@@ -80,6 +80,8 @@
         "jabatan": { "type": "string", "minLength": 2, "maxLength": 100 },
         "kategori": { "type": "string", "enum": ["Pimpinan", "Guru Kelas", "Guru Mapel", "Tendik"] },
         "keterangan": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "pangkatGolongan": { "type": "string", "maxLength": 60, "description": "Opsional: pangkat/golongan guru atau tendik (mis. Penata / III-c)" },
+        "nip": { "type": "string", "maxLength": 30, "description": "Opsional: Nomor Induk Pegawai (NIP)" },
         "accent": { "type": "string", "enum": ["emerald", "gold"] },
         "fotoUrl": { "type": "string", "maxLength": 300000, "description": "Opsional: data URL foto avatar guru terkompresi atau tautan https://" },
         "urutan": { "type": "number" },

@@ -248,6 +248,40 @@ test('validateGuru validates optional fotoUrl safely', () => {
     }),
     null
   );
+  assert.equal(
+    validateGuru({
+      nama: 'Siti Rahmah, S.Ag.',
+      jabatan: 'Guru PAI',
+      kategori: 'Guru Mapel',
+      keterangan: 'Kelas I–VI',
+      pangkatGolongan: 'Penata / III-c',
+      nip: '19850101 201001 2 001',
+      accent: 'gold',
+    }),
+    null
+  );
+  assert.notEqual(
+    validateGuru({
+      nama: 'Siti Rahmah, S.Ag.',
+      jabatan: 'Guru PAI',
+      kategori: 'Guru Mapel',
+      keterangan: 'Kelas I–VI',
+      pangkatGolongan: 'A'.repeat(61),
+      accent: 'gold',
+    }),
+    null
+  );
+  assert.notEqual(
+    validateGuru({
+      nama: 'Siti Rahmah, S.Ag.',
+      jabatan: 'Guru PAI',
+      kategori: 'Guru Mapel',
+      keterangan: 'Kelas I–VI',
+      nip: '1'.repeat(31),
+      accent: 'gold',
+    }),
+    null
+  );
 });
 
 test('validateAkunPenggunaCreate and validateAkunPenggunaUpdate enforce safe non-admin account rules', () => {

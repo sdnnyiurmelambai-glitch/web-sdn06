@@ -134,6 +134,26 @@ export function GuruSection({ daftarGuru }: GuruSectionProps) {
                     <p className="mt-1.5 text-sm leading-relaxed text-[#465A50]">
                       {person.keterangan}
                     </p>
+                    {(person.pangkatGolongan || person.nip) && (
+                      <div className="mt-2 space-y-0.5 border-t border-emerald-950/10 pt-2 text-xs text-[#465A50]">
+                        {person.pangkatGolongan && (
+                          <p>
+                            <span className="font-semibold text-[#2F443A]">
+                              Pangkat/Gol:
+                            </span>{' '}
+                            {person.pangkatGolongan}
+                          </p>
+                        )}
+                        {person.nip && (
+                          <p className="tabular-nums">
+                            <span className="font-semibold text-[#2F443A]">
+                              NIP:
+                            </span>{' '}
+                            {person.nip}
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </article>
               );

@@ -110,13 +110,19 @@ service cloud.firestore {
         'urutan', 'authorId', 'createdAt', 'updatedAt'
       ]) &&
       data.keys().hasOnly([
-        'nama', 'jabatan', 'kategori', 'keterangan', 'accent',
-        'fotoUrl', 'urutan', 'authorId', 'createdAt', 'updatedAt'
+        'nama', 'jabatan', 'kategori', 'keterangan', 'pangkatGolongan', 'nip',
+        'accent', 'fotoUrl', 'urutan', 'authorId', 'createdAt', 'updatedAt'
       ]) &&
       isBoundedString(data.nama, 2, 120) &&
       isBoundedString(data.jabatan, 2, 100) &&
       data.kategori in ['Pimpinan', 'Guru Kelas', 'Guru Mapel', 'Tendik'] &&
       isBoundedString(data.keterangan, 1, 140) &&
+      (!('pangkatGolongan' in data) || (
+        data.pangkatGolongan is string && data.pangkatGolongan.size() <= 60
+      )) &&
+      (!('nip' in data) || (
+        data.nip is string && data.nip.size() <= 30
+      )) &&
       data.accent in ['emerald', 'gold'] &&
       (!('fotoUrl' in data) || (
         data.fotoUrl is string &&
@@ -285,7 +291,8 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         isAdmin() &&
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'nama', 'jabatan', 'kategori', 'keterangan', 'accent', 'fotoUrl', 'urutan', 'updatedAt'
+          'nama', 'jabatan', 'kategori', 'keterangan', 'pangkatGolongan', 'nip',
+          'accent', 'fotoUrl', 'urutan', 'updatedAt'
         ]);
       allow delete: if isVerified() && isValidId(guruId) && isAdmin();
     }
