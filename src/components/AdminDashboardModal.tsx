@@ -14,6 +14,7 @@ import { AdminAkunTab } from './AdminAkunTab';
 import { AdminAplikasiTab } from './AdminAplikasiTab';
 import { AdminDokumentasiTab } from './AdminDokumentasiTab';
 import { AdminMediaTab } from './AdminMediaTab';
+import { AdminRombelTab } from './AdminRombelTab';
 import { ResilientImage } from './ResilientImage';
 import { auth, googleProvider } from '../lib/firebase';
 import {
@@ -34,6 +35,7 @@ import type {
   Pengumuman,
   SchoolMediaEntry,
   SchoolMediaSlot,
+  Siswa,
 } from '../types/sekolah';
 import {
   ADMIN_BOOTSTRAP_EMAIL,
@@ -62,13 +64,16 @@ interface AdminDashboardModalProps {
   hasCloudDocs: boolean;
   mediaOverrides: Partial<Record<SchoolMediaSlot, SchoolMediaEntry>>;
   schoolData: DataSekolah;
+  siswaList: Siswa[];
   onDataUpdated: () => Promise<void>;
+  onSiswaUpdated: () => Promise<void>;
 }
 
 type AdminTab =
   | 'profil'
   | 'foto'
   | 'guru'
+  | 'rombel'
   | 'pengumuman'
   | 'dokumentasi'
   | 'aplikasi'
@@ -100,7 +105,9 @@ export function AdminDashboardModal({
   hasCloudDocs,
   mediaOverrides,
   schoolData,
+  siswaList,
   onDataUpdated,
+  onSiswaUpdated,
 }: AdminDashboardModalProps) {
   const [activeTab, setActiveTab] = useState<AdminTab>('profil');
   const [busy, setBusy] = useState(false);
@@ -625,6 +632,7 @@ export function AdminDashboardModal({
                     ['profil', 'Identitas & Profil'],
                     ['foto', 'Foto Halaman'],
                     ['guru', 'Guru & Tendik'],
+                    ['rombel', 'Rombel & Siswa'],
                     ['pengumuman', 'Pengumuman'],
                     ['dokumentasi', 'Dokumentasi'],
                     ['aplikasi', 'Aplikasi Internal'],
@@ -1347,6 +1355,16 @@ export function AdminDashboardModal({
                   aplikasiList={schoolData.aplikasiInternal}
                   hasCloudApps={hasCloudApps}
                   onDataUpdated={onDataUpdated}
+                  onFeedback={(type, text) => setFeedback({ type, text })}
+                />
+              )}
+
+              {/* Tab Rombel & Siswa */}
+              {activeTab === 'rombel' && (
+                <AdminRombelTab
+                  adminUid={user.uid}
+                  siswaList={siswaList}
+                  onSiswaUpdated={onSiswaUpdated}
                   onFeedback={(type, text) => setFeedback({ type, text })}
                 />
               )}

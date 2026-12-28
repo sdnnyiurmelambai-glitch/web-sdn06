@@ -228,6 +228,31 @@ service cloud.firestore {
       data.updatedAt == request.time;
     }
 
+    function isValidSiswa(data) {
+      return data.keys().hasAll([
+        'kelas', 'rombel', 'noUrut', 'nama', 'jenisKelamin',
+        'tempatLahir', 'tanggalLahir', 'nis', 'nisn',
+        'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'kelas', 'rombel', 'noUrut', 'nama', 'jenisKelamin',
+        'tempatLahir', 'tanggalLahir', 'nis', 'nisn',
+        'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.kelas is number && data.kelas >= 1 && data.kelas <= 6 &&
+      isBoundedString(data.rombel, 1, 20) &&
+      data.noUrut is number && data.noUrut >= 1 && data.noUrut <= 999 &&
+      isBoundedString(data.nama, 2, 120) &&
+      data.jenisKelamin in ['L', 'P'] &&
+      data.tempatLahir is string && data.tempatLahir.size() <= 80 &&
+      data.tanggalLahir is string && data.tanggalLahir.size() <= 20 &&
+      data.nis is string && data.nis.size() <= 30 &&
+      data.nisn is string && data.nisn.size() <= 20 &&
+      isBoundedString(data.authorId, 1, 128) &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
     // === Aturan Koleksi ===
     // 1. Profil Sekolah Publik (configId: 'profile')
     match /schoolConfig/{configId} {
@@ -366,6 +391,27 @@ service cloud.firestore {
           'displayName', 'peran', 'keterangan', 'aktif', 'updatedAt'
         ]);
       allow delete: if isVerified() && isValidId(accountId) && isAdmin();
+    }
+
+    // 9. Data Rombel & Siswa Terdaftar (dibaca pada menu Rombel, dikelola hanya oleh admin)
+    match /siswa/{siswaId} {
+      allow get: if isValidId(siswaId);
+      allow list: if resource.data.kelas >= 1 && resource.data.kelas <= 6;
+      allow create: if isVerified() && isValidId(siswaId) &&
+        isValidSiswa(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() && isValidId(siswaId) &&
+        isValidSiswa(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'kelas', 'rombel', 'noUrut', 'nama', 'jenisKelamin',
+          'tempatLahir', 'tanggalLahir', 'nis', 'nisn', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(siswaId) && isAdmin();
     }
   }
 }

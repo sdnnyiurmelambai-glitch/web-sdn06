@@ -226,6 +226,39 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "Siswa": {
+      "title": "Siswa",
+      "description": "Data peserta didik per Kelas (1–6) dan Rombel (mis. 6 A, 6 B) yang dikelola oleh admin melalui input manual atau impor Excel.",
+      "type": "object",
+      "properties": {
+        "kelas": { "type": "number", "description": "Tingkat kelas 1 sampai 6" },
+        "rombel": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "noUrut": { "type": "number" },
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "jenisKelamin": { "type": "string", "enum": ["L", "P"] },
+        "tempatLahir": { "type": "string", "maxLength": 80 },
+        "tanggalLahir": { "type": "string", "maxLength": 20 },
+        "nis": { "type": "string", "maxLength": 30 },
+        "nisn": { "type": "string", "maxLength": 20 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "kelas",
+        "rombel",
+        "noUrut",
+        "nama",
+        "jenisKelamin",
+        "tempatLahir",
+        "tanggalLahir",
+        "nis",
+        "nisn",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -260,6 +293,10 @@
     "/akunPengguna/{accountId}": {
       "schema": { "$ref": "#/entities/AkunPengguna" },
       "description": "Daftar akun login non-admin (Guru, Tendik, Operator, Pengguna). Terisolasi dari publik; pemilik hanya dapat membaca datanya sendiri, admin mengelola seluruh daftar."
+    },
+    "/siswa/{siswaId}": {
+      "schema": { "$ref": "#/entities/Siswa" },
+      "description": "Daftar siswa terdaftar berdasarkan Kelas (1–6) dan Rombel (mis. 6 A, 6 B). Dibaca publik pada menu Rombel, dikelola hanya oleh admin."
     }
   }
 }

@@ -32,6 +32,11 @@ const NAV_ITEMS: NavItem[] = [
     activeClass: 'bg-amber-400 text-emerald-950 shadow-xs',
   },
   {
+    id: 'rombel',
+    label: 'Rombel',
+    activeClass: 'bg-cyan-700 text-white shadow-xs',
+  },
+  {
     id: 'pengumuman',
     label: 'Pengumuman',
     activeClass: 'bg-sky-700 text-white shadow-xs',
@@ -93,7 +98,7 @@ export function Header({
           : 'border-emerald-950/5 bg-white'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:gap-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:gap-4 lg:px-8">
         {/* Zona 1: Nama Sekolah satu baris */}
         <a
           href="#beranda"
@@ -101,15 +106,15 @@ export function Header({
             e.preventDefault();
             handleNavClick('beranda');
           }}
-          className="font-display min-w-0 truncate whitespace-nowrap text-[15px] font-bold tracking-tight text-emerald-800 sm:text-lg xl:text-xl"
+          className="font-display min-w-0 truncate whitespace-nowrap text-[15px] font-bold tracking-tight text-emerald-800 sm:text-lg lg:text-base xl:text-lg"
         >
           {schoolName}
         </a>
 
-        {/* Zona 2: Navigasi desktop (hanya tab aktif berwarna) */}
+        {/* Zona 2: Navigasi desktop (satu baris rapi, tab aktif berwarna) */}
         <nav
           aria-label="Navigasi utama"
-          className="hidden items-center gap-1 lg:flex xl:gap-1.5"
+          className="hidden items-center gap-0.5 lg:flex xl:gap-1"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
@@ -122,7 +127,7 @@ export function Header({
                   e.preventDefault();
                   handleNavClick(item.id);
                 }}
-                className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] transition-colors duration-150 xl:px-3 xl:text-sm ${
+                className={`shrink-0 whitespace-nowrap rounded-lg px-2 py-1.5 text-[12px] transition-colors duration-150 xl:px-2.5 xl:text-[13px] ${
                   isActive
                     ? `font-semibold ${item.activeClass}`
                     : 'font-medium text-[#2F443A] hover:bg-emerald-50 hover:text-emerald-800'

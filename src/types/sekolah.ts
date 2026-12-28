@@ -104,6 +104,7 @@ export type SectionId =
   | 'beranda'
   | 'profil'
   | 'guru'
+  | 'rombel'
   | 'pengumuman'
   | 'dokumentasi'
   | 'aplikasi'
@@ -119,4 +120,22 @@ export interface AkunPengguna {
   keterangan: string;
   aktif: boolean;
 }
+
+export type JenisKelamin = 'L' | 'P';
+
+export interface Siswa {
+  id: string;
+  kelas: number; // 1–6
+  rombel: string; // mis. '6 A', '6 B'
+  noUrut: number;
+  nama: string;
+  jenisKelamin: JenisKelamin;
+  tempatLahir: string;
+  tanggalLahir: string; // YYYY-MM-DD atau teks terformat
+  nis: string;
+  nisn: string;
+}
+
+export type SiswaDraft = Omit<Siswa, 'id'>;
+
 

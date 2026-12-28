@@ -1,5 +1,5 @@
-import { ExternalLink, Mail, MapPin, MessageCircle, Clock } from 'lucide-react';
-import type { DataSekolah, SectionId } from '../types/sekolah';
+import { Mail, MapPin, MessageCircle, Clock } from 'lucide-react';
+import type { DataSekolah } from '../types/sekolah';
 
 interface KontakSectionProps {
   kontak: DataSekolah['kontak'];
@@ -8,21 +8,8 @@ interface KontakSectionProps {
 
 interface SiteFooterProps {
   identitas: DataSekolah['identitas'];
-  aplikasiInternal: DataSekolah['aplikasiInternal'];
-  activeSection: SectionId;
-  onNavigate: (section: SectionId) => void;
   onOpenAdmin: () => void;
 }
-
-const FOOTER_NAV: { id: SectionId; label: string }[] = [
-  { id: 'beranda', label: 'Beranda' },
-  { id: 'profil', label: 'Profil' },
-  { id: 'guru', label: 'Guru' },
-  { id: 'pengumuman', label: 'Pengumuman' },
-  { id: 'dokumentasi', label: 'Dokumentasi' },
-  { id: 'aplikasi', label: 'Aplikasi Internal' },
-  { id: 'kontak', label: 'Kontak' },
-];
 
 export function KontakSection({ kontak, whatsappUrl }: KontakSectionProps) {
   return (
@@ -122,79 +109,20 @@ export function KontakSection({ kontak, whatsappUrl }: KontakSectionProps) {
   );
 }
 
-export function SiteFooter({
-  identitas,
-  aplikasiInternal,
-  activeSection,
-  onNavigate,
-  onOpenAdmin,
-}: SiteFooterProps) {
+export function SiteFooter({ identitas, onOpenAdmin }: SiteFooterProps) {
   return (
     <footer className="bg-emerald-950 text-emerald-100">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-        <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
-          <div className="max-w-sm">
-            <p className="font-display text-xl font-bold text-white">
-              {identitas.nama}
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-emerald-200/85">
-              {identitas.tagline}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-x-8 gap-y-6">
-            <div>
-              <p className="text-sm font-semibold text-amber-300">Navigasi</p>
-              <ul className="mt-3 space-y-2 text-sm">
-                {FOOTER_NAV.map((item) => {
-                  const isActive = activeSection === item.id;
-                  return (
-                    <li key={item.id}>
-                      <a
-                        href={`#${item.id}`}
-                        aria-current={isActive ? 'page' : undefined}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          onNavigate(item.id);
-                        }}
-                        className={`transition-colors hover:text-white hover:underline ${
-                          isActive
-                            ? 'font-semibold text-amber-300'
-                            : 'text-emerald-100/90'
-                        }`}
-                      >
-                        {item.label}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            <div>
-              <p className="text-sm font-semibold text-amber-300">
-                Aplikasi Internal
-              </p>
-              <ul className="mt-3 space-y-2 text-sm">
-                {aplikasiInternal.map((app) => (
-                  <li key={app.id}>
-                    <a
-                      href={app.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-emerald-100/90 transition-colors hover:text-white hover:underline"
-                    >
-                      <span>{app.nama}</span>
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="max-w-md">
+          <p className="font-display text-xl font-bold text-white">
+            {identitas.nama}
+          </p>
+          <p className="mt-1.5 text-sm leading-relaxed text-emerald-200/85">
+            {identitas.tagline}
+          </p>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-emerald-200/80 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5 text-sm text-emerald-200/80 sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; 2026 {identitas.nama}. Hak cipta dilindungi.</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <p className="tabular-nums">NPSN {identitas.npsn}</p>

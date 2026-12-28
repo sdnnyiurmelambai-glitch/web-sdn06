@@ -4,6 +4,7 @@ import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { ProfilSection } from './components/ProfilSection';
 import { GuruSection } from './components/GuruSection';
+import { RombelSection } from './components/RombelSection';
 import { PengumumanSection } from './components/PengumumanSection';
 import { DokumentasiSection } from './components/DokumentasiSection';
 import { DokumentasiModal } from './components/DokumentasiModal';
@@ -19,6 +20,7 @@ import {
   checkAdminAccess,
   loadPublicSchoolData,
 } from './services/sekolahStore';
+import { loadAllSiswa } from './services/siswaStore';
 import type {
   AkunPengguna,
   DataSekolah,
@@ -27,11 +29,13 @@ import type {
   SchoolMediaEntry,
   SchoolMediaSlot,
   SectionId,
+  Siswa,
 } from './types/sekolah';
 import { buildWhatsAppUrl, parseSectionId } from './utils/sekolah';
 
 export default function App() {
   const [schoolData, setSchoolData] = useState<DataSekolah>(DATA_SEKOLAH);
+  const [siswaList, setSiswaList] = useState<Siswa[]>([]);
   const [hasCloudProfile, setHasCloudProfile] = useState(false);
   const [hasCloudApps, setHasCloudApps] = useState(false);
   const [hasCloudDocs, setHasCloudDocs] = useState(false);
@@ -63,10 +67,16 @@ export default function App() {
     setMediaOverrides(result.mediaOverrides);
   }, []);
 
+  const refreshSiswaData = useCallback(async () => {
+    const list = await loadAllSiswa();
+    setSiswaList(list);
+  }, []);
+
   useEffect(() => {
     void testConnection();
     void refreshSchoolData();
-  }, [refreshSchoolData]);
+    void refreshSiswaData();
+  }, [refreshSchoolData, refreshSiswaData]);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -152,6 +162,10 @@ export default function App() {
           <GuruSection daftarGuru={schoolData.guruDanTendik} />
         )}
 
+        {activeSection === 'rombel' && (
+          <RombelSection daftarSiswa={siswaList} />
+        )}
+
         {activeSection === 'pengumuman' && (
           <PengumumanSection
             daftarPengumuman={schoolData.pengumuman}
@@ -182,9 +196,6 @@ export default function App() {
 
       <SiteFooter
         identitas={schoolData.identitas}
-        aplikasiInternal={schoolData.aplikasiInternal}
-        activeSection={activeSection}
-        onNavigate={navigateToSection}
         onOpenAdmin={() => setAdminOpen(true)}
       />
 
@@ -221,7 +232,9 @@ export default function App() {
         hasCloudDocs={hasCloudDocs}
         mediaOverrides={mediaOverrides}
         schoolData={schoolData}
+        siswaList={siswaList}
         onDataUpdated={refreshSchoolData}
+        onSiswaUpdated={refreshSiswaData}
       />
     </div>
   );

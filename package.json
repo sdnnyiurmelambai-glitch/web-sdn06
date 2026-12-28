@@ -20,7 +20,9 @@
     "lucide-react": "^0.546.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
-    "vite": "^8.3.0"
+    "read-excel-file": "^9.3.32",
+    "vite": "^8.3.0",
+    "write-excel-file": "^4.1.23"
   },
   "devDependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",

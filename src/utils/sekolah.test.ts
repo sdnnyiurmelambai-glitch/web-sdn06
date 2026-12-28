@@ -123,6 +123,7 @@ test('buildWhatsAppUrl normalizes Indonesian local and international numbers', (
 test('parseSectionId maps valid hashes and defaults unknown hashes to beranda', () => {
   assert.equal(parseSectionId('#beranda'), 'beranda');
   assert.equal(parseSectionId('#PROFIL'), 'profil');
+  assert.equal(parseSectionId('#rombel'), 'rombel');
   assert.equal(parseSectionId('dokumentasi'), 'dokumentasi');
   assert.equal(parseSectionId('#aplikasi'), 'aplikasi');
   assert.equal(parseSectionId('#kontak'), 'kontak');

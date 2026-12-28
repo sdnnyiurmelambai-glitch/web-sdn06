@@ -107,6 +107,7 @@ export const SECTION_IDS: SectionId[] = [
   'beranda',
   'profil',
   'guru',
+  'rombel',
   'pengumuman',
   'dokumentasi',
   'aplikasi',
