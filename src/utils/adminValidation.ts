@@ -174,6 +174,15 @@ export function validatePengumuman(
   if (draft.penulis.trim().length < 2 || draft.penulis.trim().length > 80) {
     return 'Penulis wajib diisi (2–80 karakter).';
   }
+  if (draft.lampiranUrl && draft.lampiranUrl.trim().length > 0) {
+    const lampiran = draft.lampiranUrl.trim();
+    if (lampiran.length > 500) {
+      return 'Link Google Drive/lampiran maksimal 500 karakter.';
+    }
+    if (!HTTPS_REGEX.test(lampiran)) {
+      return 'Link Google Drive/lampiran wajib diawali dengan https://';
+    }
+  }
   return null;
 }
 
@@ -210,15 +219,36 @@ export function validateDokumentasi(
   if (!DATE_REGEX.test(draft.tanggal.trim())) {
     return 'Tanggal kegiatan wajib menggunakan format YYYY-MM-DD.';
   }
-  const foto = draft.fotoUrl.trim();
-  if (foto.length < 20) {
-    return 'Foto kegiatan wajib diunggah terlebih dahulu.';
+  const fotoList =
+    Array.isArray(draft.fotoUrls) && draft.fotoUrls.length > 0
+      ? draft.fotoUrls.map((f) => f.trim()).filter(Boolean)
+      : draft.fotoUrl.trim()
+        ? [draft.fotoUrl.trim()]
+        : [];
+  if (fotoList.length === 0) {
+    return 'Foto kegiatan wajib diunggah minimal 1 foto.';
   }
-  if (foto.length > 750_000) {
-    return 'Ukuran foto terlalu besar setelah dikompresi. Pilih foto lain yang lebih ringan.';
+  if (fotoList.length > 5) {
+    return 'Maksimal 5 foto dalam satu kegiatan.';
   }
-  if (!IMAGE_DATA_URL_REGEX.test(foto) && !HTTPS_REGEX.test(foto)) {
-    return 'Format foto tidak valid. Gunakan file JPG, PNG, atau WebP.';
+  for (let i = 0; i < fotoList.length; i += 1) {
+    const foto = fotoList[i];
+    if (foto.length < 20) {
+      return `Foto ke-${i + 1} tidak valid. Silakan unggah ulang.`;
+    }
+    if (foto.length > 750_000) {
+      return `Ukuran foto ke-${i + 1} terlalu besar. Pilih foto yang lebih ringan.`;
+    }
+    if (!IMAGE_DATA_URL_REGEX.test(foto) && !HTTPS_REGEX.test(foto)) {
+      return `Format foto ke-${i + 1} tidak valid. Gunakan file JPG, PNG, atau WebP.`;
+    }
+  }
+  if (fotoList.length > 1) {
+    const totalLength =
+      fotoList[0].length + fotoList.reduce((sum, f) => sum + f.length, 0);
+    if (totalLength > 880_000) {
+      return 'Total ukuran gabungan foto melebihi batas penyimpanan (maks. ~850 KB). Kurangi jumlah foto atau pilih foto lebih kecil.';
+    }
   }
   return null;
 }

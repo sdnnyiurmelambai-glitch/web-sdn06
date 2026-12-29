@@ -38,13 +38,21 @@ export function HeroSection({ identitas, onNavigate }: HeroSectionProps) {
       </div>
 
       {/* Konten utama */}
-      <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-20 sm:px-6 sm:pb-24 sm:pt-28 lg:px-8 lg:pb-28 lg:pt-32">
+      <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-12 sm:px-6 sm:pb-16 sm:pt-16 lg:px-8 lg:pb-20 lg:pt-20">
         <div className="max-w-2xl">
+          <img
+            src={`${import.meta.env.BASE_URL}logo-sdn06.png`}
+            alt={`Logo resmi ${identitas.nama}`}
+            width={112}
+            height={147}
+            className="mb-4 h-24 w-auto object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.35)] sm:mb-5 sm:h-28 lg:h-32"
+          />
+
           <p className="text-sm font-medium tracking-wide text-amber-300">
             Selamat Datang di Website Resmi
           </p>
 
-          <h1 className="font-display mt-2.5 text-[clamp(2.25rem,5.2vw,3.75rem)] font-bold leading-[1.08] tracking-tight text-white">
+          <h1 className="font-display mt-2 text-[clamp(2.25rem,5.2vw,3.75rem)] font-bold leading-[1.08] tracking-tight text-white">
             {identitas.nama}
           </h1>
 

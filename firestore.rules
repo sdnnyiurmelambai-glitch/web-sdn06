@@ -142,7 +142,7 @@ service cloud.firestore {
       ]) &&
       data.keys().hasOnly([
         'judul', 'tanggal', 'kategori', 'ringkasan', 'isiLengkap',
-        'penulis', 'authorId', 'createdAt', 'updatedAt'
+        'penulis', 'lampiranUrl', 'authorId', 'createdAt', 'updatedAt'
       ]) &&
       isBoundedString(data.judul, 3, 160) &&
       isBoundedString(data.tanggal, 10, 10) && data.tanggal.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
@@ -150,6 +150,11 @@ service cloud.firestore {
       isBoundedString(data.ringkasan, 5, 320) &&
       isValidStringList(data.isiLengkap, 10) &&
       isBoundedString(data.penulis, 2, 80) &&
+      (!('lampiranUrl' in data) || (
+        data.lampiranUrl is string &&
+        data.lampiranUrl.size() <= 500 &&
+        (data.lampiranUrl == '' || data.lampiranUrl.matches('^https://.*'))
+      )) &&
       isBoundedString(data.authorId, 1, 128) &&
       data.createdAt is timestamp &&
       data.updatedAt == request.time;
@@ -184,20 +189,38 @@ service cloud.firestore {
       data.updatedAt == request.time;
     }
 
+    function isValidFotoUrlValue(val) {
+      return val is string &&
+        val.size() >= 20 &&
+        val.size() <= 750000 &&
+        (val.matches('^data:image/(jpeg|png|webp);base64,.*') || val.matches('^https://.*'));
+    }
+
+    function isValidDokumentasiFotoList(listVal) {
+      return listVal is list &&
+        listVal.size() >= 1 &&
+        listVal.size() <= 5 &&
+        isValidFotoUrlValue(listVal[0]) &&
+        (listVal.size() < 2 || isValidFotoUrlValue(listVal[1])) &&
+        (listVal.size() < 3 || isValidFotoUrlValue(listVal[2])) &&
+        (listVal.size() < 4 || isValidFotoUrlValue(listVal[3])) &&
+        (listVal.size() < 5 || isValidFotoUrlValue(listVal[4]));
+    }
+
     function isValidDokumentasi(data) {
       return data.keys().hasAll([
         'judul', 'keterangan', 'tanggal', 'fotoUrl',
         'urutan', 'authorId', 'createdAt', 'updatedAt'
       ]) &&
       data.keys().hasOnly([
-        'judul', 'keterangan', 'tanggal', 'fotoUrl',
+        'judul', 'keterangan', 'tanggal', 'fotoUrl', 'fotoUrls',
         'urutan', 'authorId', 'createdAt', 'updatedAt'
       ]) &&
       isBoundedString(data.judul, 2, 120) &&
       isBoundedString(data.keterangan, 5, 400) &&
       isBoundedString(data.tanggal, 10, 10) && data.tanggal.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
-      isBoundedString(data.fotoUrl, 20, 750000) &&
-      (data.fotoUrl.matches('^data:image/(jpeg|png|webp);base64,.*') || data.fotoUrl.matches('^https://.*')) &&
+      isValidFotoUrlValue(data.fotoUrl) &&
+      (!('fotoUrls' in data) || isValidDokumentasiFotoList(data.fotoUrls)) &&
       data.urutan is number && data.urutan >= 0 && data.urutan <= 9999 &&
       isBoundedString(data.authorId, 1, 128) &&
       data.createdAt is timestamp &&
@@ -310,7 +333,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         isAdmin() &&
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'judul', 'tanggal', 'kategori', 'ringkasan', 'isiLengkap', 'penulis', 'updatedAt'
+          'judul', 'tanggal', 'kategori', 'ringkasan', 'isiLengkap', 'penulis', 'lampiranUrl', 'updatedAt'
         ]);
       allow delete: if isVerified() && isValidId(pengumumanId) && isAdmin();
     }
@@ -360,7 +383,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         isAdmin() &&
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'judul', 'keterangan', 'tanggal', 'fotoUrl', 'urutan', 'updatedAt'
+          'judul', 'keterangan', 'tanggal', 'fotoUrl', 'fotoUrls', 'urutan', 'updatedAt'
         ]);
       allow delete: if isVerified() && isValidId(docId) && isAdmin();
     }

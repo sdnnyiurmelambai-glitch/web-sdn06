@@ -1,6 +1,7 @@
 import {
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -308,7 +309,12 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
     const pengumumanSnap = await getDocs(pengumumanQuery);
     if (!pengumumanSnap.empty) {
       const items: Pengumuman[] = pengumumanSnap.docs.map((d) => {
-        const raw = d.data() as Omit<Pengumuman, 'id'>;
+        const raw = d.data() as Omit<Pengumuman, 'id'> & { lampiranUrl?: unknown };
+        const lampiranUrl =
+          typeof raw.lampiranUrl === 'string' &&
+          raw.lampiranUrl.trim().startsWith('https://')
+            ? raw.lampiranUrl.trim()
+            : undefined;
         return {
           id: d.id,
           judul: raw.judul,
@@ -317,6 +323,7 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
           ringkasan: raw.ringkasan,
           isiLengkap: Array.isArray(raw.isiLengkap) ? raw.isiLengkap : [],
           penulis: raw.penulis,
+          ...(lampiranUrl ? { lampiranUrl } : {}),
         };
       });
       items.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
@@ -384,14 +391,32 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
           keterangan: string;
           tanggal: string;
           fotoUrl: string;
+          fotoUrls?: unknown;
           urutan?: number;
         };
+        const validFotoUrls = Array.isArray(raw.fotoUrls)
+          ? raw.fotoUrls
+              .filter(
+                (u): u is string =>
+                  typeof u === 'string' &&
+                  u.trim().length >= 20 &&
+                  (u.trim().startsWith('data:image/') ||
+                    u.trim().startsWith('https://'))
+              )
+              .map((u) => u.trim())
+              .slice(0, 5)
+          : [];
+        const coverUrl =
+          typeof raw.fotoUrl === 'string' && raw.fotoUrl.trim().length >= 20
+            ? raw.fotoUrl.trim()
+            : validFotoUrls[0] ?? '';
         return {
           id: d.id,
           judul: raw.judul,
           keterangan: raw.keterangan,
           tanggal: raw.tanggal,
-          fotoUrl: raw.fotoUrl,
+          fotoUrl: coverUrl,
+          ...(validFotoUrls.length > 1 ? { fotoUrls: validFotoUrls } : {}),
           urutan: typeof raw.urutan === 'number' ? raw.urutan : 99,
         };
       });
@@ -549,6 +574,7 @@ export async function savePengumuman(
         ringkasan: item.ringkasan.trim(),
         isiLengkap: item.isiLengkap.slice(0, 10),
         penulis: item.penulis.trim(),
+        lampiranUrl: (item.lampiranUrl ?? '').trim(),
         updatedAt: serverTimestamp(),
       });
     } else {
@@ -559,6 +585,7 @@ export async function savePengumuman(
         ringkasan: item.ringkasan.trim(),
         isiLengkap: item.isiLengkap.slice(0, 10),
         penulis: item.penulis.trim(),
+        lampiranUrl: (item.lampiranUrl ?? '').trim(),
         authorId: uid,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
@@ -673,13 +700,23 @@ export async function saveDokumentasi(
   const path = `dokumentasi/${id}`;
   const docRef = doc(db, 'dokumentasi', id);
 
+  const normalizedFotos =
+    Array.isArray(dok.fotoUrls) && dok.fotoUrls.length > 0
+      ? dok.fotoUrls.map((u) => u.trim()).filter(Boolean).slice(0, 5)
+      : dok.fotoUrl.trim()
+        ? [dok.fotoUrl.trim()]
+        : [];
+  const coverUrl = normalizedFotos[0] ?? dok.fotoUrl.trim();
+  const hasMultipleFotos = normalizedFotos.length > 1;
+
   try {
     if (existingId) {
       await updateDoc(docRef, {
         judul: dok.judul.trim(),
         keterangan: dok.keterangan.trim(),
         tanggal: dok.tanggal.trim(),
-        fotoUrl: dok.fotoUrl.trim(),
+        fotoUrl: coverUrl,
+        fotoUrls: hasMultipleFotos ? normalizedFotos : deleteField(),
         urutan: Math.max(0, Math.min(9999, Math.round(urutan))),
         updatedAt: serverTimestamp(),
       });
@@ -688,7 +725,8 @@ export async function saveDokumentasi(
         judul: dok.judul.trim(),
         keterangan: dok.keterangan.trim(),
         tanggal: dok.tanggal.trim(),
-        fotoUrl: dok.fotoUrl.trim(),
+        fotoUrl: coverUrl,
+        ...(hasMultipleFotos ? { fotoUrls: normalizedFotos } : {}),
         urutan: Math.max(0, Math.min(9999, Math.round(urutan))),
         authorId: uid,
         createdAt: serverTimestamp(),
@@ -783,6 +821,7 @@ export async function seedInitialDataToCloud(
         ringkasan: p.ringkasan,
         isiLengkap: p.isiLengkap.slice(0, 10),
         penulis: p.penulis,
+        lampiranUrl: (p.lampiranUrl ?? '').trim(),
         authorId: uid,
         createdAt: now,
         updatedAt: now,

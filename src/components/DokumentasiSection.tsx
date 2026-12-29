@@ -1,6 +1,9 @@
-import { Calendar, Maximize2 } from 'lucide-react';
+import { Calendar, Images, Maximize2 } from 'lucide-react';
 import type { DokumentasiKegiatan } from '../types/sekolah';
-import { formatTanggalIndonesia } from '../utils/sekolah';
+import {
+  formatTanggalIndonesia,
+  getDokumentasiFotoList,
+} from '../utils/sekolah';
 import { ResilientImage } from './ResilientImage';
 
 interface DokumentasiSectionProps {
@@ -12,6 +15,11 @@ export function DokumentasiSection({
   daftarDokumentasi,
   onSelectItem,
 }: DokumentasiSectionProps) {
+  const totalFoto = daftarDokumentasi.reduce(
+    (sum, item) => sum + getDokumentasiFotoList(item).length,
+    0
+  );
+
   return (
     <section
       id="dokumentasi"
@@ -27,12 +35,14 @@ export function DokumentasiSection({
               Dokumentasi Kegiatan
             </h2>
             <p className="mt-2.5 text-base leading-relaxed text-[#465A50]">
-              Potret aktivitas belajar, pembiasaan karakter, dan kebersamaan warga SDN 06 Nyiur Melambai. Klik foto untuk melihat ukuran penuh dan keterangan lengkap.
+              Potret aktivitas belajar, pembiasaan karakter, dan kebersamaan warga SDN 06 Nyiur Melambai. Klik foto untuk melihat ukuran penuh dan seluruh foto kegiatan.
             </p>
           </div>
           {daftarDokumentasi.length > 0 && (
             <p className="tabular-nums shrink-0 text-sm font-medium text-[#465A50]">
-              {daftarDokumentasi.length} foto kegiatan
+              {totalFoto > daftarDokumentasi.length
+                ? `${daftarDokumentasi.length} kegiatan · ${totalFoto} foto`
+                : `${totalFoto} foto kegiatan`}
             </p>
           )}
         </div>
@@ -51,50 +61,60 @@ export function DokumentasiSection({
             data-testid="dokumentasi-grid"
             className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5"
           >
-            {daftarDokumentasi.map((item) => (
-              <article
-                key={item.id}
-                data-testid="dokumentasi-card"
-                className="group flex h-full flex-col overflow-hidden rounded-xl border border-emerald-950/10 bg-white transition-colors duration-150 hover:border-emerald-700/40"
-              >
-                <button
-                  type="button"
-                  onClick={() => onSelectItem(item)}
-                  aria-label={`Lihat foto lengkap: ${item.judul}`}
-                  className="flex h-full cursor-pointer flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-700"
+            {daftarDokumentasi.map((item) => {
+              const fotos = getDokumentasiFotoList(item);
+              const coverSrc = fotos[0] ?? item.fotoUrl;
+              return (
+                <article
+                  key={item.id}
+                  data-testid="dokumentasi-card"
+                  className="group flex h-full flex-col overflow-hidden rounded-xl border border-emerald-950/10 bg-white transition-colors duration-150 hover:border-emerald-700/40"
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-emerald-950/5">
-                    <ResilientImage
-                      src={item.fotoUrl}
-                      alt={item.judul}
-                      fallbackTitle={item.judul}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="absolute bottom-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-950/70 text-white opacity-0 backdrop-blur-xs transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
-                    >
-                      <Maximize2 className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onSelectItem(item)}
+                    aria-label={`Lihat foto lengkap: ${item.judul}${fotos.length > 1 ? ` (${fotos.length} foto)` : ''}`}
+                    className="flex h-full cursor-pointer flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-700"
+                  >
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-emerald-950/5">
+                      <ResilientImage
+                        src={coverSrc}
+                        alt={item.judul}
+                        fallbackTitle={item.judul}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                      />
+                      {fotos.length > 1 && (
+                        <span className="tabular-nums absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-emerald-950/80 px-1.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs">
+                          <Images className="h-3 w-3" aria-hidden="true" />
+                          <span>{fotos.length}</span>
+                        </span>
+                      )}
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-950/70 text-white opacity-0 backdrop-blur-xs transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+                      >
+                        <Maximize2 className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
 
-                  <div className="flex flex-1 flex-col p-3">
-                    <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
-                      <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      <time dateTime={item.tanggal} className="truncate">
-                        {formatTanggalIndonesia(item.tanggal)}
-                      </time>
-                    </p>
-                    <h3 className="font-display mt-1 line-clamp-2 text-sm font-bold leading-snug tracking-tight text-[#0F1F18] group-hover:text-emerald-800">
-                      {item.judul}
-                    </h3>
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#465A50]">
-                      {item.keterangan}
-                    </p>
-                  </div>
-                </button>
-              </article>
-            ))}
+                    <div className="flex flex-1 flex-col p-3">
+                      <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                        <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        <time dateTime={item.tanggal} className="truncate">
+                          {formatTanggalIndonesia(item.tanggal)}
+                        </time>
+                      </p>
+                      <h3 className="font-display mt-1 line-clamp-2 text-sm font-bold leading-snug tracking-tight text-[#0F1F18] group-hover:text-emerald-800">
+                        {item.judul}
+                      </h3>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#465A50]">
+                        {item.keterangan}
+                      </p>
+                    </div>
+                  </button>
+                </article>
+              );
+            })}
           </div>
         )}
       </div>

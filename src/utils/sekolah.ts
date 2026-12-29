@@ -1,4 +1,5 @@
 import type {
+  DokumentasiKegiatan,
   FilterGuru,
   FilterPengumuman,
   GuruTendik,
@@ -124,4 +125,23 @@ export function parseSectionId(hash: string): SectionId {
   }
   return 'beranda';
 }
+
+/**
+ * Mengembalikan daftar lengkap foto (1–5) pada satu item dokumentasi kegiatan
+ * dengan tetap mendukung data lama yang hanya menyimpan fotoUrl tunggal.
+ */
+export function getDokumentasiFotoList(
+  item: Pick<DokumentasiKegiatan, 'fotoUrl' | 'fotoUrls'>
+): string[] {
+  if (Array.isArray(item.fotoUrls) && item.fotoUrls.length > 0) {
+    const valid = item.fotoUrls
+      .map((u) => (typeof u === 'string' ? u.trim() : ''))
+      .filter(Boolean)
+      .slice(0, 5);
+    if (valid.length > 0) return valid;
+  }
+  const single = item.fotoUrl?.trim();
+  return single ? [single] : [];
+}
+
 

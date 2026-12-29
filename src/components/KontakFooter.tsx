@@ -1,5 +1,6 @@
 import { Mail, MapPin, MessageCircle, Clock } from 'lucide-react';
 import type { DataSekolah } from '../types/sekolah';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface KontakSectionProps {
   kontak: DataSekolah['kontak'];
@@ -125,6 +126,7 @@ export function SiteFooter({ identitas, onOpenAdmin }: SiteFooterProps) {
         <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5 text-sm text-emerald-200/80 sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; 2026 {identitas.nama}. Hak cipta dilindungi.</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <PWAInstallButton />
             <p className="tabular-nums">NPSN {identitas.npsn}</p>
             <button
               type="button"

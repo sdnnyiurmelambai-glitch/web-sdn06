@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { signInWithPopup, signOut, type User } from 'firebase/auth';
 import {
   CloudUpload,
+  ExternalLink,
+  FileText,
   LogOut,
   Pencil,
   Plus,
@@ -155,6 +157,7 @@ export function AdminDashboardModal({
     ringkasan: '',
     isiText: '',
     penulis: 'Admin Sekolah',
+    lampiranUrl: '',
   });
   const [confirmDeletePengumumanId, setConfirmDeletePengumumanId] = useState<
     string | null
@@ -373,6 +376,7 @@ export function AdminDashboardModal({
       ringkasan: item.ringkasan,
       isiText: item.isiLengkap.join('\n'),
       penulis: item.penulis,
+      lampiranUrl: item.lampiranUrl ?? '',
     });
     setConfirmDeletePengumumanId(null);
     setFeedback(null);
@@ -387,6 +391,7 @@ export function AdminDashboardModal({
       ringkasan: '',
       isiText: '',
       penulis: 'Admin Sekolah',
+      lampiranUrl: '',
     });
   };
 
@@ -401,6 +406,7 @@ export function AdminDashboardModal({
       ringkasan: pengumumanForm.ringkasan,
       isiLengkap: normalizeLinesToList(pengumumanForm.isiText, 10),
       penulis: pengumumanForm.penulis,
+      lampiranUrl: pengumumanForm.lampiranUrl.trim(),
     };
 
     const validationError = validatePengumuman(prepared);
@@ -1303,6 +1309,28 @@ export function AdminDashboardModal({
                           required
                         />
                       </label>
+                      <div className="sm:col-span-2">
+                        <label className={labelClass}>
+                          Link Google Drive / Lampiran PDF (Opsional)
+                          <input
+                            type="url"
+                            inputMode="url"
+                            maxLength={500}
+                            placeholder="https://drive.google.com/file/d/.../view?usp=sharing"
+                            className={inputClass}
+                            value={pengumumanForm.lampiranUrl}
+                            onChange={(e) =>
+                              setPengumumanForm({
+                                ...pengumumanForm,
+                                lampiranUrl: e.target.value,
+                              })
+                            }
+                          />
+                        </label>
+                        <p className="mt-1.5 text-xs text-[#465A50]">
+                          Kosongkan bila tidak ada lampiran. Gunakan tautan Google Drive (diawali https://) dan pastikan akses file diatur ke &ldquo;Siapa saja yang memiliki link&rdquo;.
+                        </p>
+                      </div>
                     </div>
                     <div className="mt-4 flex flex-wrap gap-2">
                       <button
@@ -1342,6 +1370,18 @@ export function AdminDashboardModal({
                           <p className="tabular-nums text-xs text-[#465A50]">
                             {item.kategori} · {item.tanggal} · {item.penulis}
                           </p>
+                          {item.lampiranUrl && item.lampiranUrl.startsWith('https://') && (
+                            <a
+                              href={item.lampiranUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-900 hover:underline"
+                            >
+                              <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              <span>Lihat Lampiran</span>
+                              <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            </a>
+                          )}
                         </div>
 
                         <div className="flex shrink-0 items-center gap-2">

@@ -105,6 +105,66 @@ test('validateGuru and validatePengumuman reject invalid fields', () => {
     }),
     null
   );
+  assert.equal(
+    validatePengumuman({
+      judul: 'Surat Edaran Libur',
+      tanggal: '2027-01-04',
+      kategori: 'Libur',
+      ringkasan: 'Lampiran surat resmi dalam bentuk PDF.',
+      isiLengkap: ['Silakan unduh surat edaran pada tautan berikut.'],
+      penulis: 'Kepala Sekolah',
+      lampiranUrl: 'https://drive.google.com/file/d/1abcDEF234/view?usp=sharing',
+    }),
+    null
+  );
+  assert.equal(
+    validatePengumuman({
+      judul: 'Pengumuman Tanpa Lampiran',
+      tanggal: '2027-01-04',
+      kategori: 'Info',
+      ringkasan: 'Tidak ada file lampiran.',
+      isiLengkap: ['Isi pengumuman tanpa lampiran.'],
+      penulis: 'Admin Sekolah',
+      lampiranUrl: '',
+    }),
+    null
+  );
+  assert.notEqual(
+    validatePengumuman({
+      judul: 'Surat Edaran Tidak Aman',
+      tanggal: '2027-01-04',
+      kategori: 'Info',
+      ringkasan: 'Ringkasan valid.',
+      isiLengkap: ['Isi valid.'],
+      penulis: 'Admin Sekolah',
+      lampiranUrl: 'http://drive.google.com/file/d/1abc/view',
+    }),
+    null
+  );
+  assert.notEqual(
+    validatePengumuman({
+      judul: 'Surat Edaran Berbahaya',
+      tanggal: '2027-01-04',
+      kategori: 'Info',
+      ringkasan: 'Ringkasan valid.',
+      isiLengkap: ['Isi valid.'],
+      penulis: 'Admin Sekolah',
+      lampiranUrl: 'javascript:alert(1)',
+    }),
+    null
+  );
+  assert.notEqual(
+    validatePengumuman({
+      judul: 'Surat Edaran Terlalu Panjang',
+      tanggal: '2027-01-04',
+      kategori: 'Info',
+      ringkasan: 'Ringkasan valid.',
+      isiLengkap: ['Isi valid.'],
+      penulis: 'Admin Sekolah',
+      lampiranUrl: `https://drive.google.com/${'a'.repeat(500)}`,
+    }),
+    null
+  );
 });
 
 test('normalizeLinesToList, sanitizeDocId, and isValidAdminEmail behave predictably', () => {
@@ -201,6 +261,60 @@ test('validateDokumentasi accepts valid data URL or HTTPS image and rejects inva
       keterangan: 'Keterangan valid kegiatan.',
       tanggal: '2026-12-11',
       fotoUrl: '',
+    }),
+    null
+  );
+  assert.equal(
+    validateDokumentasi({
+      judul: 'Pentas Seni Sekolah',
+      keterangan: 'Lima dokumentasi foto kegiatan pentas seni bersama.',
+      tanggal: '2026-12-20',
+      fotoUrl: sampleDataUrl,
+      fotoUrls: [
+        sampleDataUrl,
+        sampleDataUrl,
+        sampleDataUrl,
+        sampleDataUrl,
+        sampleDataUrl,
+      ],
+    }),
+    null
+  );
+  assert.notEqual(
+    validateDokumentasi({
+      judul: 'Terlalu Banyak Foto',
+      keterangan: 'Lebih dari 5 foto tidak diperbolehkan.',
+      tanggal: '2026-12-20',
+      fotoUrl: sampleDataUrl,
+      fotoUrls: [
+        sampleDataUrl,
+        sampleDataUrl,
+        sampleDataUrl,
+        sampleDataUrl,
+        sampleDataUrl,
+        sampleDataUrl,
+      ],
+    }),
+    null
+  );
+  assert.notEqual(
+    validateDokumentasi({
+      judul: 'Foto Kedua Tidak Valid',
+      keterangan: 'Elemen ke-2 mengandung javascript URL.',
+      tanggal: '2026-12-20',
+      fotoUrl: sampleDataUrl,
+      fotoUrls: [sampleDataUrl, 'javascript:alert(1)'],
+    }),
+    null
+  );
+  const bigChunk = `data:image/jpeg;base64,${'A'.repeat(220_000)}`;
+  assert.notEqual(
+    validateDokumentasi({
+      judul: 'Total Ukuran Melebihi Batas',
+      keterangan: 'Total gabungan foto melewati anggaran 1 MiB Firestore.',
+      tanggal: '2026-12-20',
+      fotoUrl: bigChunk,
+      fotoUrls: [bigChunk, bigChunk, bigChunk, bigChunk],
     }),
     null
   );

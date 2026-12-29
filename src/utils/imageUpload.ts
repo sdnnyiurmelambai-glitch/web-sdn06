@@ -124,3 +124,64 @@ export async function compressAvatarFileToDataUrl(file: File): Promise<string> {
 
   throw new Error('Foto avatar terlalu besar. Pilih foto yang lebih ringan.');
 }
+
+export const MAX_DOKUMENTASI_FOTOS = 5;
+export const MAX_MULTI_DATA_URL_LENGTH = 135_000; // 5 foto + 1 salinan sampul = maks ~810 KB (< 1 MiB Firestore)
+export const MAX_DOKUMENTASI_TOTAL_LENGTH = 880_000;
+
+const MULTI_GALLERY_COMPRESS_STEPS: Array<{ maxWidth: number; quality: number }> = [
+  { maxWidth: 960, quality: 0.72 },
+  { maxWidth: 820, quality: 0.65 },
+  { maxWidth: 700, quality: 0.58 },
+  { maxWidth: 580, quality: 0.52 },
+  { maxWidth: 480, quality: 0.45 },
+  { maxWidth: 420, quality: 0.4 },
+];
+
+export async function compressDokumentasiMultiPhotoToDataUrl(
+  file: File
+): Promise<string> {
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    throw new Error('Format foto harus JPG, PNG, atau WebP.');
+  }
+  if (file.size > MAX_RAW_IMAGE_BYTES) {
+    throw new Error('Ukuran file foto maksimal 12 MB.');
+  }
+
+  const rawDataUrl = await readBlobAsDataUrl(file);
+  const img = await loadImageElement(rawDataUrl);
+
+  for (const step of MULTI_GALLERY_COMPRESS_STEPS) {
+    const compressed = renderCompressedJpeg(img, step.maxWidth, step.quality);
+    if (compressed.length <= MAX_MULTI_DATA_URL_LENGTH) {
+      return compressed;
+    }
+  }
+
+  throw new Error(
+    'Salah satu foto masih terlalu besar setelah dikompresi. Pilih foto lain yang lebih ringan.'
+  );
+}
+
+/**
+ * Mengompresi ulang foto data URL lama agar muat ketika jumlah foto kegiatan
+ * menjadi lebih dari 1 dan tetap aman di bawah batas dokumen Firestore 1 MiB.
+ */
+export async function recompressDataUrlForMultiPhoto(
+  dataUrl: string
+): Promise<string> {
+  if (!dataUrl.startsWith('data:image/') || dataUrl.length <= MAX_MULTI_DATA_URL_LENGTH) {
+    return dataUrl;
+  }
+
+  const img = await loadImageElement(dataUrl);
+  for (const step of MULTI_GALLERY_COMPRESS_STEPS) {
+    const compressed = renderCompressedJpeg(img, step.maxWidth, step.quality);
+    if (compressed.length <= MAX_MULTI_DATA_URL_LENGTH) {
+      return compressed;
+    }
+  }
+
+  return dataUrl;
+}
+

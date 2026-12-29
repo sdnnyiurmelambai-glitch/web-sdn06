@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { X } from 'lucide-react';
+import { ExternalLink, FileText, X } from 'lucide-react';
 import type { Pengumuman } from '../types/sekolah';
 import { formatTanggalIndonesia } from '../utils/sekolah';
 
@@ -95,6 +95,35 @@ export function PengumumanModal({
             <p key={idx}>{paragraf}</p>
           ))}
         </div>
+
+        {pengumuman.lampiranUrl && pengumuman.lampiranUrl.startsWith('https://') && (
+          <div className="mt-6 rounded-xl border border-emerald-950/10 bg-[#F5F7F5] p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800">
+                  <FileText className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-[#0F1F18]">
+                    Lampiran Dokumen
+                  </p>
+                  <p className="text-xs text-[#465A50]">
+                    Buka PDF atau dokumen pengumuman di Google Drive.
+                  </p>
+                </div>
+              </div>
+              <a
+                href={pengumuman.lampiranUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
+              >
+                <span>Buka Lampiran</span>
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        )}
 
         <div className="mt-8 flex justify-end border-t border-emerald-950/10 pt-5">
           <button

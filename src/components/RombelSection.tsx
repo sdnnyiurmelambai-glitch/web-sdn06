@@ -99,7 +99,7 @@ export function RombelSection({ daftarSiswa }: RombelSectionProps) {
               <option value="Semua">Semua Kelas (1–6)</option>
               {KELAS_OPTIONS.map((k) => (
                 <option key={k} value={String(k)}>
-                  Kelas {k}
+                  {k}
                 </option>
               ))}
             </select>
@@ -115,7 +115,7 @@ export function RombelSection({ daftarSiswa }: RombelSectionProps) {
               <option value="Semua">Semua Rombel</option>
               {availableRombels.map((r) => (
                 <option key={r} value={r}>
-                  Rombel {r}
+                  {r}
                 </option>
               ))}
             </select>
@@ -169,6 +169,9 @@ export function RombelSection({ daftarSiswa }: RombelSectionProps) {
                       <th className="whitespace-nowrap px-4 py-3.5 text-center font-semibold">
                         No
                       </th>
+                      <th className="whitespace-nowrap px-4 py-3.5 text-center font-semibold">
+                        Kelas
+                      </th>
                       <th className="whitespace-nowrap px-4 py-3.5 font-semibold">
                         Rombel
                       </th>
@@ -201,8 +204,11 @@ export function RombelSection({ daftarSiswa }: RombelSectionProps) {
                         <td className="tabular-nums whitespace-nowrap px-4 py-3 text-center text-[#465A50]">
                           {idx + 1}
                         </td>
+                        <td className="tabular-nums whitespace-nowrap px-4 py-3 text-center font-semibold text-[#0F1F18]">
+                          {siswa.kelas}
+                        </td>
                         <td className="whitespace-nowrap px-4 py-3 font-semibold text-cyan-800">
-                          Kelas {siswa.kelas} · {siswa.rombel}
+                          {siswa.rombel}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#0F1F18]">
                           {siswa.nama}

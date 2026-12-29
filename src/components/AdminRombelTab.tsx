@@ -386,7 +386,8 @@ export function AdminRombelTab({
                     <thead className="sticky top-0 bg-emerald-800 text-white">
                       <tr>
                         <th className="px-2.5 py-2">No</th>
-                        <th className="px-2.5 py-2">Kelas / Rombel</th>
+                        <th className="px-2.5 py-2 text-center">Kelas</th>
+                        <th className="px-2.5 py-2">Rombel</th>
                         <th className="px-2.5 py-2">Nama Siswa</th>
                         <th className="px-2.5 py-2">JK</th>
                         <th className="px-2.5 py-2">Tempat, Tgl Lahir</th>
@@ -397,8 +398,11 @@ export function AdminRombelTab({
                       {importPreview.valid.slice(0, 20).map((s, idx) => (
                         <tr key={`${s.nama}-${idx}`}>
                           <td className="tabular-nums px-2.5 py-1.5">{s.noUrut}</td>
+                          <td className="tabular-nums whitespace-nowrap px-2.5 py-1.5 text-center font-semibold text-[#0F1F18]">
+                            {s.kelas}
+                          </td>
                           <td className="whitespace-nowrap px-2.5 py-1.5 font-semibold text-cyan-800">
-                            Kelas {s.kelas} ({s.rombel})
+                            {s.rombel}
                           </td>
                           <td className="px-2.5 py-1.5 font-medium text-[#0F1F18]">
                             {s.nama}
@@ -492,14 +496,14 @@ export function AdminRombelTab({
             >
               {KELAS_OPTIONS.map((k) => (
                 <option key={k} value={String(k)}>
-                  Kelas {k}
+                  {k}
                 </option>
               ))}
             </select>
           </label>
 
           <label className={labelClass}>
-            Rombel (contoh: 6 A, 6 B)
+            Rombel (contoh: 1 A, 6 B)
             <input
               className={inputClass}
               value={form.rombel}
@@ -653,7 +657,7 @@ export function AdminRombelTab({
                 <option value="Semua">Semua</option>
                 {KELAS_OPTIONS.map((k) => (
                   <option key={k} value={String(k)}>
-                    Kelas {k}
+                    {k}
                   </option>
                 ))}
               </select>
@@ -727,7 +731,8 @@ export function AdminRombelTab({
                 <thead className="bg-[#F5F7F5] text-[#0F1F18]">
                   <tr className="border-b border-emerald-950/10">
                     <th className="px-3 py-2.5 text-center font-semibold">No</th>
-                    <th className="px-3 py-2.5 font-semibold">Kelas / Rombel</th>
+                    <th className="px-3 py-2.5 text-center font-semibold">Kelas</th>
+                    <th className="px-3 py-2.5 font-semibold">Rombel</th>
                     <th className="px-3 py-2.5 font-semibold">Nama Siswa</th>
                     <th className="px-3 py-2.5 font-semibold">JK</th>
                     <th className="px-3 py-2.5 font-semibold">Tempat / Tgl Lahir</th>
@@ -741,8 +746,11 @@ export function AdminRombelTab({
                       <td className="tabular-nums px-3 py-2 text-center text-[#465A50]">
                         {idx + 1}
                       </td>
+                      <td className="tabular-nums whitespace-nowrap px-3 py-2 text-center font-semibold text-[#0F1F18]">
+                        {s.kelas}
+                      </td>
                       <td className="whitespace-nowrap px-3 py-2 font-semibold text-cyan-800">
-                        Kelas {s.kelas} · {s.rombel}
+                        {s.rombel}
                       </td>
                       <td className="whitespace-nowrap px-3 py-2 font-semibold text-[#0F1F18]">
                         {s.nama}

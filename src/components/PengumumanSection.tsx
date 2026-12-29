@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ExternalLink, FileText } from 'lucide-react';
 import type {
   FilterPengumuman,
   KategoriPengumuman,
@@ -133,6 +133,23 @@ export function PengumumanSection({
                       <span className="hidden text-[#465A50] sm:inline">
                         {item.penulis}
                       </span>
+                      {item.lampiranUrl && item.lampiranUrl.startsWith('https://') && (
+                        <>
+                          <span aria-hidden="true" className="text-[#465A50]/50">
+                            ·
+                          </span>
+                          <a
+                            href={item.lampiranUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:text-emerald-900 hover:underline"
+                          >
+                            <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>Lampiran</span>
+                            <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          </a>
+                        </>
+                      )}
                     </div>
 
                     <h3 className="font-display mt-1 text-base font-bold leading-snug text-[#0F1F18] transition-colors group-hover:text-emerald-800 sm:text-lg">

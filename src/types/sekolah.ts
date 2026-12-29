@@ -33,6 +33,7 @@ export interface Pengumuman {
   ringkasan: string;
   isiLengkap: string[];
   penulis: string;
+  lampiranUrl?: string;
 }
 
 export interface StatistikSekolah {
@@ -56,6 +57,7 @@ export interface DokumentasiKegiatan {
   keterangan: string;
   tanggal: string; // Format ISO: YYYY-MM-DD
   fotoUrl: string;
+  fotoUrls?: string[];
 }
 
 export interface DataSekolah {
