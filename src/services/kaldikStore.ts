@@ -27,7 +27,9 @@ import {
 } from '../utils/adminValidation';
 
 // === 1. Agenda Semester ===
-export async function loadAllKaldikAgenda(): Promise<KaldikAgenda[]> {
+export async function loadAllKaldikAgenda(
+  fallback: KaldikAgenda[] = []
+): Promise<KaldikAgenda[]> {
   try {
     const q = query(
       collection(db, 'kaldikAgenda'),
@@ -71,7 +73,7 @@ export async function loadAllKaldikAgenda(): Promise<KaldikAgenda[]> {
     return items;
   } catch (error) {
     console.warn('Gagal memuat agenda semester:', error);
-    return [];
+    return fallback;
   }
 }
 
@@ -136,7 +138,9 @@ export async function removeKaldikAgenda(id: string): Promise<void> {
 }
 
 // === 2. Hari Efektif Bulanan ===
-export async function loadAllHariEfektif(): Promise<HariEfektifBulanan[]> {
+export async function loadAllHariEfektif(
+  fallback: HariEfektifBulanan[] = []
+): Promise<HariEfektifBulanan[]> {
   try {
     const q = query(
       collection(db, 'hariEfektif'),
@@ -178,7 +182,7 @@ export async function loadAllHariEfektif(): Promise<HariEfektifBulanan[]> {
     return items;
   } catch (error) {
     console.warn('Gagal memuat hari efektif:', error);
-    return [];
+    return fallback;
   }
 }
 
@@ -255,7 +259,9 @@ export async function removeHariEfektif(id: string): Promise<void> {
 }
 
 // === 3. Jadwal Kegiatan Penting ===
-export async function loadAllJadwalPenting(): Promise<JadwalPentingItem[]> {
+export async function loadAllJadwalPenting(
+  fallback: JadwalPentingItem[] = []
+): Promise<JadwalPentingItem[]> {
   try {
     const q = query(
       collection(db, 'jadwalPenting'),
@@ -288,7 +294,7 @@ export async function loadAllJadwalPenting(): Promise<JadwalPentingItem[]> {
     return items;
   } catch (error) {
     console.warn('Gagal memuat jadwal kegiatan penting:', error);
-    return [];
+    return fallback;
   }
 }
 

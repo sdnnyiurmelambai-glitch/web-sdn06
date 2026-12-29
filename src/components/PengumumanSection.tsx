@@ -10,6 +10,7 @@ import { filterPengumuman, formatTanggalIndonesia } from '../utils/sekolah';
 interface PengumumanSectionProps {
   daftarPengumuman: Pengumuman[];
   onSelectPengumuman: (item: Pengumuman) => void;
+  isLoading?: boolean;
 }
 
 const FILTER_KATEGORI: FilterPengumuman[] = [
@@ -34,6 +35,7 @@ function getKategoriClass(kategori: KategoriPengumuman): string {
 export function PengumumanSection({
   daftarPengumuman,
   onSelectPengumuman,
+  isLoading = false,
 }: PengumumanSectionProps) {
   const [kategoriAktif, setKategoriAktif] = useState<FilterPengumuman>('Semua');
 
@@ -87,7 +89,20 @@ export function PengumumanSection({
           </div>
         </div>
 
-        {hasilFilter.length === 0 ? (
+        {isLoading ? (
+          <div className="mt-6 space-y-3 border-y border-emerald-950/10 py-4">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="animate-pulse space-y-2 py-2"
+              >
+                <div className="h-3 w-40 rounded bg-emerald-100" />
+                <div className="h-5 w-3/4 rounded bg-[#E7ECE9]" />
+                <div className="h-3.5 w-full rounded bg-[#F0F4F1]" />
+              </div>
+            ))}
+          </div>
+        ) : hasilFilter.length === 0 ? (
           <div className="mt-6 rounded-xl border border-emerald-950/10 bg-[#F5F7F5] p-8 text-center">
             <p className="text-sm font-medium text-[#0F1F18] sm:text-base">
               Belum ada pengumuman untuk kategori {kategoriAktif}.

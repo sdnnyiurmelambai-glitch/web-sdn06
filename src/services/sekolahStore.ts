@@ -177,16 +177,68 @@ function mergeProfileDoc(
   };
 }
 
-export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
-  let merged: DataSekolah = DATA_SEKOLAH;
-  let hasCloudProfile = false;
-  let hasCloudApps = false;
-  let hasCloudDocs = false;
-  const mediaOverrides: Partial<Record<SchoolMediaSlot, SchoolMediaEntry>> = {};
+export async function loadPublicSchoolData(
+  fallbackData: DataSekolah = DATA_SEKOLAH,
+  previousFlags?: {
+    hasCloudProfile?: boolean;
+    hasCloudApps?: boolean;
+    hasCloudDocs?: boolean;
+    mediaOverrides?: Partial<Record<SchoolMediaSlot, SchoolMediaEntry>>;
+  }
+): Promise<LoadedSchoolState> {
+  let merged: DataSekolah = { ...fallbackData };
+  let hasCloudProfile = previousFlags?.hasCloudProfile ?? false;
+  let hasCloudApps = previousFlags?.hasCloudApps ?? false;
+  let hasCloudDocs = previousFlags?.hasCloudDocs ?? false;
+  const mediaOverrides: Partial<Record<SchoolMediaSlot, SchoolMediaEntry>> = {
+    ...(previousFlags?.mediaOverrides ?? {}),
+  };
   const guruUrutanMap: Record<string, number> = {};
 
-  try {
-    const profileSnap = await getDoc(doc(db, 'schoolConfig', 'profile'));
+  const guruQuery = query(
+    collection(db, 'guru'),
+    where('kategori', 'in', GURU_KATEGORI_ALL),
+    limit(50)
+  );
+  const pengumumanQuery = query(
+    collection(db, 'pengumuman'),
+    where('kategori', 'in', PENGUMUMAN_KATEGORI_ALL),
+    limit(50)
+  );
+  const appQuery = query(
+    collection(db, 'aplikasiInternal'),
+    where('urutan', '>=', 0),
+    where('urutan', '<=', 999),
+    limit(50)
+  );
+  const dokQuery = query(
+    collection(db, 'dokumentasi'),
+    where('urutan', '>=', 0),
+    where('urutan', '<=', 9999),
+    limit(50)
+  );
+
+  // Jalankan seluruh pembacaan Firestore secara paralel agar jauh lebih cepat saat refresh
+  const [
+    profileResult,
+    mediaResult,
+    guruResult,
+    pengumumanResult,
+    appResult,
+    dokResult,
+  ] = await Promise.allSettled([
+    getDoc(doc(db, 'schoolConfig', 'profile')),
+    Promise.all(
+      SCHOOL_MEDIA_SLOTS.map((slot) => getDoc(doc(db, 'schoolMedia', slot)))
+    ),
+    getDocs(guruQuery),
+    getDocs(pengumumanQuery),
+    getDocs(appQuery),
+    getDocs(dokQuery),
+  ]);
+
+  if (profileResult.status === 'fulfilled') {
+    const profileSnap = profileResult.value;
     if (profileSnap.exists()) {
       hasCloudProfile = true;
       merged = mergeProfileDoc(
@@ -194,17 +246,18 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
         profileSnap.data() as Record<string, unknown>
       );
     }
-  } catch (error) {
-    console.warn('Menggunakan profil sekolah bawaan:', error);
+  } else {
+    console.warn('Menggunakan profil sekolah sebelumnya:', profileResult.reason);
   }
 
-  try {
-    const snaps = await Promise.all(
-      SCHOOL_MEDIA_SLOTS.map((slot) => getDoc(doc(db, 'schoolMedia', slot)))
-    );
+  if (mediaResult.status === 'fulfilled') {
+    const snaps = mediaResult.value;
     snaps.forEach((snap, idx) => {
-      if (!snap.exists()) return;
       const slot = SCHOOL_MEDIA_SLOTS[idx];
+      if (!snap.exists()) {
+        delete mediaOverrides[slot];
+        return;
+      }
       const raw = snap.data() as { fotoUrl?: unknown; hidden?: unknown };
       const fotoUrl = typeof raw.fotoUrl === 'string' ? raw.fotoUrl : '';
       const hidden = raw.hidden === true;
@@ -238,17 +291,12 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
         };
       }
     });
-  } catch (error) {
-    console.warn('Gagal memuat foto halaman dari cloud:', error);
+  } else {
+    console.warn('Gagal memuat foto halaman dari cloud:', mediaResult.reason);
   }
 
-  try {
-    const guruQuery = query(
-      collection(db, 'guru'),
-      where('kategori', 'in', GURU_KATEGORI_ALL),
-      limit(50)
-    );
-    const guruSnap = await getDocs(guruQuery);
+  if (guruResult.status === 'fulfilled') {
+    const guruSnap = guruResult.value;
     if (!guruSnap.empty) {
       const items = guruSnap.docs.map((d) => {
         const raw = d.data() as {
@@ -295,18 +343,18 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
         ...merged,
         guruDanTendik: items.map(({ urutan: _u, ...rest }) => rest),
       };
+    } else if (hasCloudProfile) {
+      merged = {
+        ...merged,
+        guruDanTendik: [],
+      };
     }
-  } catch (error) {
-    console.warn('Menggunakan daftar guru bawaan:', error);
+  } else {
+    console.warn('Menggunakan daftar guru sebelumnya:', guruResult.reason);
   }
 
-  try {
-    const pengumumanQuery = query(
-      collection(db, 'pengumuman'),
-      where('kategori', 'in', PENGUMUMAN_KATEGORI_ALL),
-      limit(50)
-    );
-    const pengumumanSnap = await getDocs(pengumumanQuery);
+  if (pengumumanResult.status === 'fulfilled') {
+    const pengumumanSnap = pengumumanResult.value;
     if (!pengumumanSnap.empty) {
       const items: Pengumuman[] = pengumumanSnap.docs.map((d) => {
         const raw = d.data() as Omit<Pengumuman, 'id'> & { lampiranUrl?: unknown };
@@ -331,19 +379,21 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
         ...merged,
         pengumuman: items,
       };
+    } else if (hasCloudProfile) {
+      merged = {
+        ...merged,
+        pengumuman: [],
+      };
     }
-  } catch (error) {
-    console.warn('Menggunakan daftar pengumuman bawaan:', error);
+  } else {
+    console.warn(
+      'Menggunakan daftar pengumuman sebelumnya:',
+      pengumumanResult.reason
+    );
   }
 
-  try {
-    const appQuery = query(
-      collection(db, 'aplikasiInternal'),
-      where('urutan', '>=', 0),
-      where('urutan', '<=', 999),
-      limit(50)
-    );
-    const appSnap = await getDocs(appQuery);
+  if (appResult.status === 'fulfilled') {
+    const appSnap = appResult.value;
     if (!appSnap.empty) {
       hasCloudApps = true;
       const items = appSnap.docs.map((d) => {
@@ -371,18 +421,15 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
         aplikasiInternal: items.map(({ urutan: _u, ...rest }) => rest),
       };
     }
-  } catch (error) {
-    console.warn('Menggunakan daftar aplikasi internal bawaan:', error);
+  } else {
+    console.warn(
+      'Menggunakan daftar aplikasi internal sebelumnya:',
+      appResult.reason
+    );
   }
 
-  try {
-    const dokQuery = query(
-      collection(db, 'dokumentasi'),
-      where('urutan', '>=', 0),
-      where('urutan', '<=', 9999),
-      limit(50)
-    );
-    const dokSnap = await getDocs(dokQuery);
+  if (dokResult.status === 'fulfilled') {
+    const dokSnap = dokResult.value;
     if (!dokSnap.empty) {
       hasCloudDocs = true;
       const items = dokSnap.docs.map((d) => {
@@ -429,9 +476,17 @@ export async function loadPublicSchoolData(): Promise<LoadedSchoolState> {
         ...merged,
         dokumentasi: items.map(({ urutan: _u, ...rest }) => rest),
       };
+    } else if (hasCloudDocs) {
+      merged = {
+        ...merged,
+        dokumentasi: [],
+      };
     }
-  } catch (error) {
-    console.warn('Gagal memuat dokumentasi kegiatan dari cloud:', error);
+  } else {
+    console.warn(
+      'Gagal memuat dokumentasi kegiatan dari cloud:',
+      dokResult.reason
+    );
   }
 
   return {

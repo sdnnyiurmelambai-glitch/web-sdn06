@@ -3,10 +3,12 @@ import type { AplikasiInternal } from '../types/sekolah';
 
 interface AplikasiInternalSectionProps {
   aplikasiInternal: AplikasiInternal[];
+  isLoading?: boolean;
 }
 
 export function AplikasiInternalSection({
   aplikasiInternal,
+  isLoading = false,
 }: AplikasiInternalSectionProps) {
   return (
     <section
@@ -26,7 +28,16 @@ export function AplikasiInternalSection({
           </p>
         </div>
 
-        {aplikasiInternal.length === 0 ? (
+        {isLoading ? (
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 2 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-40 animate-pulse rounded-xl bg-[#F5F7F5] ring-1 ring-emerald-950/10"
+              />
+            ))}
+          </div>
+        ) : aplikasiInternal.length === 0 ? (
           <div className="mt-6 rounded-xl border border-emerald-950/10 bg-white p-8 text-center">
             <p className="text-sm font-medium text-[#0F1F18] sm:text-base">
               Belum ada aplikasi internal yang ditampilkan.

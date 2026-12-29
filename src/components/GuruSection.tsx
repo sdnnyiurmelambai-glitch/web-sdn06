@@ -5,6 +5,7 @@ import { ResilientImage } from './ResilientImage';
 
 interface GuruSectionProps {
   daftarGuru: GuruTendik[];
+  isLoading?: boolean;
 }
 
 const FILTER_OPTIONS: FilterGuru[] = [
@@ -15,7 +16,7 @@ const FILTER_OPTIONS: FilterGuru[] = [
   'Tendik',
 ];
 
-export function GuruSection({ daftarGuru }: GuruSectionProps) {
+export function GuruSection({ daftarGuru, isLoading = false }: GuruSectionProps) {
   const [kategoriAktif, setKategoriAktif] = useState<FilterGuru>('Semua');
 
   const hasilFilter = useMemo(
@@ -42,9 +43,11 @@ export function GuruSection({ daftarGuru }: GuruSectionProps) {
             </p>
           </div>
 
-          <p className="tabular-nums text-xs font-medium text-[#465A50] sm:text-sm">
-            Menampilkan {hasilFilter.length} dari {daftarGuru.length} orang
-          </p>
+          {!isLoading && (
+            <p className="tabular-nums text-xs font-medium text-[#465A50] sm:text-sm">
+              Menampilkan {hasilFilter.length} dari {daftarGuru.length} orang
+            </p>
+          )}
         </div>
 
         {/* Kontrol filter kategori */}
@@ -74,7 +77,26 @@ export function GuruSection({ daftarGuru }: GuruSectionProps) {
         </div>
 
         {/* Grid kartu guru responsif */}
-        {hasilFilter.length === 0 ? (
+        {isLoading ? (
+          <div
+            aria-label="Memuat daftar guru"
+            className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5"
+          >
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="flex animate-pulse items-start gap-3.5 rounded-2xl bg-white p-4 ring-1 ring-emerald-950/10 sm:gap-4 sm:p-5"
+              >
+                <div className="h-12 w-12 shrink-0 rounded-full bg-emerald-100 sm:h-14 sm:w-14" />
+                <div className="flex-1 space-y-2 py-1">
+                  <div className="h-4 w-3/4 rounded bg-emerald-100" />
+                  <div className="h-3 w-1/2 rounded bg-[#E7ECE9]" />
+                  <div className="h-3 w-5/6 rounded bg-[#F0F4F1]" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : hasilFilter.length === 0 ? (
           <div className="mt-8 rounded-2xl bg-white p-10 text-center ring-1 ring-emerald-950/10">
             <p className="text-base font-medium text-[#0F1F18]">
               Belum ada data pada kategori ini.

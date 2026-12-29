@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
@@ -49,30 +49,70 @@ import type {
   SectionId,
   Siswa,
 } from './types/sekolah';
+import {
+  readKaldikCache,
+  readProfilDetailCache,
+  readSchoolCache,
+  readSiswaCache,
+  writeKaldikCache,
+  writeProfilDetailCache,
+  writeSchoolCache,
+  writeSiswaCache,
+} from './utils/schoolCache';
 import { buildWhatsAppUrl, parseSectionId } from './utils/sekolah';
 
 export default function App() {
-  const [schoolData, setSchoolData] = useState<DataSekolah>(DATA_SEKOLAH);
-  const [siswaList, setSiswaList] = useState<Siswa[]>([]);
-  const [izinOperasional, setIzinOperasional] = useState<IzinOperasional>(
-    EMPTY_IZIN_OPERASIONAL
+  const [initialSchoolCache] = useState(() => readSchoolCache());
+  const [initialSiswaCache] = useState(() => readSiswaCache());
+  const [initialProfilCache] = useState(() => readProfilDetailCache());
+  const [initialKaldikCache] = useState(() => readKaldikCache());
+
+  const [schoolData, setSchoolData] = useState<DataSekolah>(
+    () => initialSchoolCache?.data ?? DATA_SEKOLAH
   );
-  const [saprasList, setSaprasList] = useState<SaprasItem[]>([]);
-  const [agendaList, setAgendaList] = useState<KaldikAgenda[]>([]);
+  const [isSchoolReady, setIsSchoolReady] = useState<boolean>(
+    () => Boolean(initialSchoolCache)
+  );
+  const [siswaList, setSiswaList] = useState<Siswa[]>(
+    () => initialSiswaCache ?? []
+  );
+  const [isSiswaReady, setIsSiswaReady] = useState<boolean>(
+    () => Boolean(initialSiswaCache)
+  );
+  const [izinOperasional, setIzinOperasional] = useState<IzinOperasional>(
+    () => initialProfilCache?.izinOperasional ?? EMPTY_IZIN_OPERASIONAL
+  );
+  const [saprasList, setSaprasList] = useState<SaprasItem[]>(
+    () => initialProfilCache?.saprasList ?? []
+  );
+  const [agendaList, setAgendaList] = useState<KaldikAgenda[]>(
+    () => initialKaldikCache?.agendaList ?? []
+  );
   const [hariEfektifList, setHariEfektifList] = useState<HariEfektifBulanan[]>(
-    []
+    () => initialKaldikCache?.hariEfektifList ?? []
   );
   const [jadwalPentingList, setJadwalPentingList] = useState<
     JadwalPentingItem[]
-  >([]);
-  const [hasCloudProfile, setHasCloudProfile] = useState(false);
-  const [hasCloudApps, setHasCloudApps] = useState(false);
-  const [hasCloudDocs, setHasCloudDocs] = useState(false);
+  >(() => initialKaldikCache?.jadwalPentingList ?? []);
+  const [hasCloudProfile, setHasCloudProfile] = useState(
+    () => initialSchoolCache?.hasCloudProfile ?? false
+  );
+  const [hasCloudApps, setHasCloudApps] = useState(
+    () => initialSchoolCache?.hasCloudApps ?? false
+  );
+  const [hasCloudDocs, setHasCloudDocs] = useState(
+    () => initialSchoolCache?.hasCloudDocs ?? false
+  );
   const [mediaOverrides, setMediaOverrides] = useState<
     Partial<Record<SchoolMediaSlot, SchoolMediaEntry>>
-  >({});
+  >(() => initialSchoolCache?.mediaOverrides ?? {});
 
-  const [activeSection, setActiveSection] = useState<SectionId>('beranda');
+  // Pertahankan menu aktif saat halaman di-refresh agar pengguna tetap di halaman yang sama
+  const [activeSection, setActiveSection] = useState<SectionId>(() =>
+    typeof window !== 'undefined' && window.location.hash
+      ? parseSectionId(window.location.hash)
+      : 'beranda'
+  );
   const [activeProfilTab, setActiveProfilTab] = useState<ProfilTab>('sambutan');
   const [activeKaldikTab, setActiveKaldikTab] = useState<KaldikTab>('agenda');
 
@@ -87,49 +127,88 @@ export default function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [memberAccount, setMemberAccount] = useState<AkunPengguna | null>(null);
 
+  const latestRef = useRef({
+    schoolData,
+    hasCloudProfile,
+    hasCloudApps,
+    hasCloudDocs,
+    mediaOverrides,
+    siswaList,
+    izinOperasional,
+    saprasList,
+    agendaList,
+    hariEfektifList,
+    jadwalPentingList,
+  });
+  latestRef.current = {
+    schoolData,
+    hasCloudProfile,
+    hasCloudApps,
+    hasCloudDocs,
+    mediaOverrides,
+    siswaList,
+    izinOperasional,
+    saprasList,
+    agendaList,
+    hariEfektifList,
+    jadwalPentingList,
+  };
+
   const refreshSchoolData = useCallback(async () => {
-    const result = await loadPublicSchoolData();
+    const prev = latestRef.current;
+    const result = await loadPublicSchoolData(prev.schoolData, {
+      hasCloudProfile: prev.hasCloudProfile,
+      hasCloudApps: prev.hasCloudApps,
+      hasCloudDocs: prev.hasCloudDocs,
+      mediaOverrides: prev.mediaOverrides,
+    });
     setSchoolData(result.data);
     setHasCloudProfile(result.hasCloudProfile);
     setHasCloudApps(result.hasCloudApps);
     setHasCloudDocs(result.hasCloudDocs);
     setMediaOverrides(result.mediaOverrides);
+    setIsSchoolReady(true);
+    writeSchoolCache({
+      data: result.data,
+      hasCloudProfile: result.hasCloudProfile,
+      hasCloudApps: result.hasCloudApps,
+      hasCloudDocs: result.hasCloudDocs,
+      mediaOverrides: result.mediaOverrides,
+    });
   }, []);
 
   const refreshSiswaData = useCallback(async () => {
-    const list = await loadAllSiswa();
+    const list = await loadAllSiswa(latestRef.current.siswaList);
     setSiswaList(list);
+    setIsSiswaReady(true);
+    writeSiswaCache(list);
   }, []);
 
   const refreshProfilDetail = useCallback(async () => {
+    const prev = latestRef.current;
     const [izin, sapras] = await Promise.all([
-      loadIzinOperasional(),
-      loadAllSapras(),
+      loadIzinOperasional(prev.izinOperasional),
+      loadAllSapras(prev.saprasList),
     ]);
     setIzinOperasional(izin);
     setSaprasList(sapras);
+    writeProfilDetailCache(izin, sapras);
   }, []);
 
   const refreshKaldikData = useCallback(async () => {
+    const prev = latestRef.current;
     const [agenda, efektif, jadwal] = await Promise.all([
-      loadAllKaldikAgenda(),
-      loadAllHariEfektif(),
-      loadAllJadwalPenting(),
+      loadAllKaldikAgenda(prev.agendaList),
+      loadAllHariEfektif(prev.hariEfektifList),
+      loadAllJadwalPenting(prev.jadwalPentingList),
     ]);
     setAgendaList(agenda);
     setHariEfektifList(efektif);
     setJadwalPentingList(jadwal);
+    writeKaldikCache(agenda, efektif, jadwal);
   }, []);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.location.hash) {
-      window.history.replaceState(
-        null,
-        '',
-        `${window.location.pathname}${window.location.search}`
-      );
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
     void testConnection();
     void refreshSchoolData();
     void refreshSiswaData();
@@ -272,15 +351,22 @@ export default function App() {
             statistik={schoolData.statistik}
             izinOperasional={izinOperasional}
             saprasList={saprasList}
+            isLoading={!isSchoolReady}
           />
         )}
 
         {activeSection === 'guru' && (
-          <GuruSection daftarGuru={schoolData.guruDanTendik} />
+          <GuruSection
+            daftarGuru={schoolData.guruDanTendik}
+            isLoading={!isSchoolReady}
+          />
         )}
 
         {activeSection === 'rombel' && (
-          <RombelSection daftarSiswa={siswaList} />
+          <RombelSection
+            daftarSiswa={siswaList}
+            isLoading={!isSiswaReady}
+          />
         )}
 
         {activeSection === 'kaldik' && (
@@ -297,6 +383,7 @@ export default function App() {
           <PengumumanSection
             daftarPengumuman={schoolData.pengumuman}
             onSelectPengumuman={setPengumumanAktif}
+            isLoading={!isSchoolReady}
           />
         )}
 
@@ -304,12 +391,14 @@ export default function App() {
           <DokumentasiSection
             daftarDokumentasi={schoolData.dokumentasi}
             onSelectItem={setDokumentasiAktif}
+            isLoading={!isSchoolReady}
           />
         )}
 
         {activeSection === 'aplikasi' && (
           <AplikasiInternalSection
             aplikasiInternal={schoolData.aplikasiInternal}
+            isLoading={!isSchoolReady}
           />
         )}
 

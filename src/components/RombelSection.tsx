@@ -11,9 +11,13 @@ import {
 
 interface RombelSectionProps {
   daftarSiswa: Siswa[];
+  isLoading?: boolean;
 }
 
-export function RombelSection({ daftarSiswa }: RombelSectionProps) {
+export function RombelSection({
+  daftarSiswa,
+  isLoading = false,
+}: RombelSectionProps) {
   const [kelasFilter, setKelasFilter] = useState<number | 'Semua'>('Semua');
   const [rombelFilter, setRombelFilter] = useState<string>('Semua');
   const [searchQuery, setSearchQuery] = useState('');
@@ -141,7 +145,16 @@ export function RombelSection({ daftarSiswa }: RombelSectionProps) {
 
         {/* Tabel Daftar Siswa */}
         <div className="mt-6">
-          {daftarSiswa.length === 0 ? (
+          {isLoading ? (
+            <div className="space-y-2.5">
+              {Array.from({ length: 4 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="h-20 animate-pulse rounded-xl border border-emerald-950/10 bg-[#F5F7F5]"
+                />
+              ))}
+            </div>
+          ) : daftarSiswa.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-emerald-950/15 bg-[#F5F7F5] p-10 text-center">
               <Users
                 className="mx-auto h-10 w-10 text-cyan-700/70"

@@ -33,7 +33,9 @@ export const EMPTY_IZIN_OPERASIONAL: IzinOperasional = {
   dokumenUrl: '',
 };
 
-export async function loadIzinOperasional(): Promise<IzinOperasional> {
+export async function loadIzinOperasional(
+  fallback: IzinOperasional = EMPTY_IZIN_OPERASIONAL
+): Promise<IzinOperasional> {
   try {
     const snap = await getDoc(doc(db, 'schoolConfig', 'izinOperasional'));
     if (!snap.exists()) return EMPTY_IZIN_OPERASIONAL;
@@ -53,7 +55,7 @@ export async function loadIzinOperasional(): Promise<IzinOperasional> {
     };
   } catch (error) {
     console.warn('Gagal memuat data izin operasional:', error);
-    return EMPTY_IZIN_OPERASIONAL;
+    return fallback;
   }
 }
 
@@ -78,7 +80,9 @@ export async function saveIzinOperasional(
   }
 }
 
-export async function loadAllSapras(): Promise<SaprasItem[]> {
+export async function loadAllSapras(
+  fallback: SaprasItem[] = []
+): Promise<SaprasItem[]> {
   try {
     const q = query(
       collection(db, 'sapras'),
@@ -117,7 +121,7 @@ export async function loadAllSapras(): Promise<SaprasItem[]> {
     return items.map(({ urutan: _u, ...rest }) => rest);
   } catch (error) {
     console.warn('Gagal memuat data sapras:', error);
-    return [];
+    return fallback;
   }
 }
 

@@ -29,7 +29,7 @@ function makeSiswaId(draft: SiswaDraft, index: number): string {
   );
 }
 
-export async function loadAllSiswa(): Promise<Siswa[]> {
+export async function loadAllSiswa(fallback: Siswa[] = []): Promise<Siswa[]> {
   try {
     const q = query(
       collection(db, 'siswa'),
@@ -56,7 +56,7 @@ export async function loadAllSiswa(): Promise<Siswa[]> {
     });
   } catch (error) {
     console.warn('Gagal memuat daftar siswa dari cloud:', error);
-    return [];
+    return fallback;
   }
 }
 

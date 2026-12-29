@@ -9,11 +9,13 @@ import { ResilientImage } from './ResilientImage';
 interface DokumentasiSectionProps {
   daftarDokumentasi: DokumentasiKegiatan[];
   onSelectItem: (item: DokumentasiKegiatan) => void;
+  isLoading?: boolean;
 }
 
 export function DokumentasiSection({
   daftarDokumentasi,
   onSelectItem,
+  isLoading = false,
 }: DokumentasiSectionProps) {
   const totalFoto = daftarDokumentasi.reduce(
     (sum, item) => sum + getDokumentasiFotoList(item).length,
@@ -47,7 +49,22 @@ export function DokumentasiSection({
           )}
         </div>
 
-        {daftarDokumentasi.length === 0 ? (
+        {isLoading ? (
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">
+            {Array.from({ length: 5 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="overflow-hidden rounded-xl border border-emerald-950/10 bg-white"
+              >
+                <div className="aspect-[4/3] animate-pulse bg-emerald-100/70" />
+                <div className="animate-pulse space-y-2 p-3">
+                  <div className="h-3 w-20 rounded bg-[#E7ECE9]" />
+                  <div className="h-4 w-5/6 rounded bg-[#F0F4F1]" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : daftarDokumentasi.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-emerald-950/10 bg-white p-10 text-center">
             <p className="text-base font-medium text-[#0F1F18]">
               Belum ada foto dokumentasi kegiatan.

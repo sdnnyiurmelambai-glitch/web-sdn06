@@ -17,6 +17,7 @@ interface ProfilSectionProps {
   statistik: DataSekolah['statistik'];
   izinOperasional: IzinOperasional;
   saprasList: SaprasItem[];
+  isLoading?: boolean;
 }
 
 const PROFIL_TABS: { id: ProfilTab; label: string }[] = [
@@ -35,6 +36,7 @@ export function ProfilSection({
   statistik,
   izinOperasional,
   saprasList,
+  isLoading = false,
 }: ProfilSectionProps) {
   const hasIzinData = Boolean(
     izinOperasional.nomorSk.trim() ||
@@ -90,7 +92,21 @@ export function ProfilSection({
         </div>
 
         {/* Tab 1: Sambutan Kepala Sekolah */}
-        {activeTab === 'sambutan' && (
+        {activeTab === 'sambutan' && isLoading && (
+          <div className="mt-6 space-y-6">
+            <div className="grid max-w-2xl grid-cols-3 gap-2 sm:gap-3">
+              {Array.from({ length: 3 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="h-20 animate-pulse rounded-xl bg-[#F5F7F5]"
+                />
+              ))}
+            </div>
+            <div className="h-56 animate-pulse rounded-2xl bg-[#F5F7F5]" />
+          </div>
+        )}
+
+        {activeTab === 'sambutan' && !isLoading && (
           <div className="mt-6">
             {/* Kartu Statistik Ringkas */}
             <div className="grid max-w-2xl grid-cols-3 gap-2 sm:gap-3">
@@ -183,7 +199,14 @@ export function ProfilSection({
         )}
 
         {/* Tab 2: Visi / Misi */}
-        {activeTab === 'visi-misi' && (
+        {activeTab === 'visi-misi' && isLoading && (
+          <div className="mt-6 space-y-4 border-t border-emerald-950/10 pt-8">
+            <div className="h-28 animate-pulse rounded-2xl bg-[#F5F7F5]" />
+            <div className="h-44 animate-pulse rounded-2xl bg-[#F5F7F5]" />
+          </div>
+        )}
+
+        {activeTab === 'visi-misi' && !isLoading && (
           <div
             className={`mt-6 grid grid-cols-1 items-start gap-6 border-t border-emerald-950/10 pt-8 ${
               identitas.fotoSudutBaca ? 'lg:grid-cols-12 lg:gap-8' : ''
