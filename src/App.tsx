@@ -28,6 +28,7 @@ import {
 } from './services/profilDetailStore';
 import {
   loadAllHariEfektif,
+  loadAllHariLibur,
   loadAllJadwalPenting,
   loadAllKaldikAgenda,
 } from './services/kaldikStore';
@@ -37,6 +38,7 @@ import type {
   DataSekolah,
   DokumentasiKegiatan,
   HariEfektifBulanan,
+  HariLiburItem,
   IzinOperasional,
   JadwalPentingItem,
   KaldikAgenda,
@@ -91,6 +93,12 @@ export default function App() {
   const [hariEfektifList, setHariEfektifList] = useState<HariEfektifBulanan[]>(
     () => initialKaldikCache?.hariEfektifList ?? []
   );
+  const [hariLiburList, setHariLiburList] = useState<HariLiburItem[]>(
+    () =>
+      Array.isArray(initialKaldikCache?.hariLiburList)
+        ? initialKaldikCache.hariLiburList
+        : []
+  );
   const [jadwalPentingList, setJadwalPentingList] = useState<
     JadwalPentingItem[]
   >(() => initialKaldikCache?.jadwalPentingList ?? []);
@@ -138,6 +146,7 @@ export default function App() {
     saprasList,
     agendaList,
     hariEfektifList,
+    hariLiburList,
     jadwalPentingList,
   });
   latestRef.current = {
@@ -151,6 +160,7 @@ export default function App() {
     saprasList,
     agendaList,
     hariEfektifList,
+    hariLiburList,
     jadwalPentingList,
   };
 
@@ -197,15 +207,17 @@ export default function App() {
 
   const refreshKaldikData = useCallback(async () => {
     const prev = latestRef.current;
-    const [agenda, efektif, jadwal] = await Promise.all([
+    const [agenda, efektif, jadwal, libur] = await Promise.all([
       loadAllKaldikAgenda(prev.agendaList),
       loadAllHariEfektif(prev.hariEfektifList),
       loadAllJadwalPenting(prev.jadwalPentingList),
+      loadAllHariLibur(prev.hariLiburList),
     ]);
     setAgendaList(agenda);
     setHariEfektifList(efektif);
     setJadwalPentingList(jadwal);
-    writeKaldikCache(agenda, efektif, jadwal);
+    setHariLiburList(libur);
+    writeKaldikCache(agenda, efektif, jadwal, libur);
   }, []);
 
   useEffect(() => {
@@ -301,6 +313,7 @@ export default function App() {
         saprasList={saprasList}
         agendaList={agendaList}
         hariEfektifList={hariEfektifList}
+        hariLiburOverrides={hariLiburList}
         jadwalPentingList={jadwalPentingList}
         onDataUpdated={refreshSchoolData}
         onSiswaUpdated={refreshSiswaData}
@@ -375,6 +388,7 @@ export default function App() {
             onSelectTab={setActiveKaldikTab}
             agendaList={agendaList}
             hariEfektifList={hariEfektifList}
+            hariLiburOverrides={hariLiburList}
             jadwalPentingList={jadwalPentingList}
           />
         )}

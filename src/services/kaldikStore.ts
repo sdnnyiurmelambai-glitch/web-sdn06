@@ -13,6 +13,9 @@ import {
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import type {
   HariEfektifBulanan,
+  HariLiburItem,
+  HariLiburJenis,
+  HariLiburSumber,
   JadwalPentingItem,
   JadwalPentingKategori,
   KaldikAgenda,
@@ -20,6 +23,8 @@ import type {
   SemesterType,
 } from '../types/sekolah';
 import {
+  HARI_LIBUR_JENIS_OPTIONS,
+  HARI_LIBUR_SUMBER_OPTIONS,
   JADWAL_PENTING_KATEGORI_OPTIONS,
   KALDIK_AGENDA_KATEGORI_OPTIONS,
   sanitizeDocId,
@@ -354,3 +359,104 @@ export async function removeJadwalPenting(id: string): Promise<void> {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
+
+// === 4. Kalender Hari Libur & Cuti Bersama ===
+export async function loadAllHariLibur(
+  fallback: HariLiburItem[] = []
+): Promise<HariLiburItem[]> {
+  try {
+    const q = query(
+      collection(db, 'hariLibur'),
+      where('jenis', 'in', HARI_LIBUR_JENIS_OPTIONS),
+      limit(250)
+    );
+    const snap = await getDocs(q);
+    if (snap.empty) return [];
+    const items = snap.docs.map((d) => {
+      const raw = d.data() as Record<string, unknown>;
+      const jenis = HARI_LIBUR_JENIS_OPTIONS.includes(
+        raw.jenis as HariLiburJenis
+      )
+        ? (raw.jenis as HariLiburJenis)
+        : 'Perubahan/Lainnya';
+      const sumber = HARI_LIBUR_SUMBER_OPTIONS.includes(
+        raw.sumber as HariLiburSumber
+      )
+        ? (raw.sumber as HariLiburSumber)
+        : 'Manual';
+      return {
+        id: d.id,
+        tanggal: typeof raw.tanggal === 'string' ? raw.tanggal : '',
+        tanggalSelesai:
+          typeof raw.tanggalSelesai === 'string' ? raw.tanggalSelesai : '',
+        nama: typeof raw.nama === 'string' ? raw.nama : '',
+        jenis,
+        sumber,
+        keterangan: typeof raw.keterangan === 'string' ? raw.keterangan : '',
+        aktif: typeof raw.aktif === 'boolean' ? raw.aktif : true,
+      };
+    });
+    items.sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+    return items;
+  } catch (error) {
+    console.warn('Gagal memuat daftar hari libur:', error);
+    return fallback;
+  }
+}
+
+export async function saveHariLibur(
+  item: Omit<HariLiburItem, 'id'> & { id?: string },
+  uid: string,
+  existsInCloud: boolean
+): Promise<string> {
+  const id = item.id
+    ? sanitizeDocId(item.id)
+    : sanitizeDocId(`lbr-${item.tanggal}-${Date.now().toString(36)}`);
+  const ref = doc(db, 'hariLibur', id);
+  const path = `hariLibur/${id}`;
+
+  try {
+    if (existsInCloud) {
+      await updateDoc(ref, {
+        tanggal: item.tanggal.trim(),
+        tanggalSelesai: item.tanggalSelesai.trim(),
+        nama: item.nama.trim(),
+        jenis: item.jenis,
+        sumber: item.sumber,
+        keterangan: item.keterangan.trim(),
+        aktif: item.aktif,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(ref, {
+        tanggal: item.tanggal.trim(),
+        tanggalSelesai: item.tanggalSelesai.trim(),
+        nama: item.nama.trim(),
+        jenis: item.jenis,
+        sumber: item.sumber,
+        keterangan: item.keterangan.trim(),
+        aktif: item.aktif,
+        authorId: uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    return id;
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      existsInCloud ? OperationType.UPDATE : OperationType.CREATE,
+      path
+    );
+  }
+}
+
+export async function removeHariLibur(id: string): Promise<void> {
+  const path = `hariLibur/${id}`;
+  try {
+    await deleteDoc(doc(db, 'hariLibur', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+

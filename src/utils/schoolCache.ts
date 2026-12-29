@@ -1,6 +1,7 @@
 import type {
   DataSekolah,
   HariEfektifBulanan,
+  HariLiburItem,
   IzinOperasional,
   JadwalPentingItem,
   KaldikAgenda,
@@ -40,6 +41,7 @@ export interface CachedKaldikPayload {
   agendaList: KaldikAgenda[];
   hariEfektifList: HariEfektifBulanan[];
   jadwalPentingList: JadwalPentingItem[];
+  hariLiburList?: HariLiburItem[];
 }
 
 interface CachedArrayPayload<T> {
@@ -214,7 +216,8 @@ export function readKaldikCache(): CachedKaldikPayload | null {
 export function writeKaldikCache(
   agendaList: KaldikAgenda[],
   hariEfektifList: HariEfektifBulanan[],
-  jadwalPentingList: JadwalPentingItem[]
+  jadwalPentingList: JadwalPentingItem[],
+  hariLiburList: HariLiburItem[] = []
 ): void {
   const payload: CachedKaldikPayload = {
     v: CACHE_VERSION,
@@ -222,6 +225,8 @@ export function writeKaldikCache(
     agendaList,
     hariEfektifList,
     jadwalPentingList,
+    hariLiburList,
   };
   writeJson(KEY_KALDIK, payload);
 }
+

@@ -403,6 +403,30 @@ service cloud.firestore {
       data.updatedAt == request.time;
     }
 
+    function isValidHariLibur(data) {
+      return data.keys().hasAll([
+        'tanggal', 'tanggalSelesai', 'nama', 'jenis',
+        'sumber', 'keterangan', 'aktif',
+        'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'tanggal', 'tanggalSelesai', 'nama', 'jenis',
+        'sumber', 'keterangan', 'aktif',
+        'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      isBoundedString(data.tanggal, 10, 10) && data.tanggal.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+      data.tanggalSelesai is string && data.tanggalSelesai.size() <= 10 &&
+      (data.tanggalSelesai == '' || data.tanggalSelesai.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')) &&
+      isBoundedString(data.nama, 2, 140) &&
+      data.jenis in ['Libur Nasional', 'Cuti Bersama', 'Libur Sekolah', 'Perubahan/Lainnya'] &&
+      data.sumber in ['Pemerintah', 'Manual'] &&
+      data.keterangan is string && data.keterangan.size() <= 260 &&
+      data.aktif is bool &&
+      isBoundedString(data.authorId, 1, 128) &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
     // === Aturan Koleksi ===
     // 1. Profil Sekolah & Izin Operasional Publik (configId: 'profile' | 'izinOperasional')
     match /schoolConfig/{configId} {
@@ -648,6 +672,25 @@ service cloud.firestore {
           'kategori', 'penanggungJawab', 'keterangan', 'updatedAt'
         ]);
       allow delete: if isVerified() && isValidId(jadwalId) && isAdmin();
+    }
+
+    // 14. Kalender Hari Libur Nasional, Cuti Bersama & Penyesuaian Manual Publik
+    match /hariLibur/{liburId} {
+      allow get: if isValidId(liburId);
+      allow list: if resource.data.jenis in ['Libur Nasional', 'Cuti Bersama', 'Libur Sekolah', 'Perubahan/Lainnya'];
+      allow create: if isVerified() && isValidId(liburId) && isValidHariLibur(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() && isValidId(liburId) && isValidHariLibur(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'tanggal', 'tanggalSelesai', 'nama', 'jenis',
+          'sumber', 'keterangan', 'aktif', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(liburId) && isAdmin();
     }
   }
 }

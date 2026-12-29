@@ -3,6 +3,9 @@ import type {
   DokumentasiKegiatan,
   GuruTendik,
   HariEfektifBulanan,
+  HariLiburItem,
+  HariLiburJenis,
+  HariLiburSumber,
   IzinOperasional,
   JadwalPentingItem,
   JadwalPentingKategori,
@@ -530,3 +533,45 @@ export function validateJadwalPenting(
   }
   return null;
 }
+
+export const HARI_LIBUR_JENIS_OPTIONS: HariLiburJenis[] = [
+  'Libur Nasional',
+  'Cuti Bersama',
+  'Libur Sekolah',
+  'Perubahan/Lainnya',
+];
+
+export const HARI_LIBUR_SUMBER_OPTIONS: HariLiburSumber[] = [
+  'Pemerintah',
+  'Manual',
+];
+
+export function validateHariLibur(
+  draft: Omit<HariLiburItem, 'id'>
+): string | null {
+  const mulai = draft.tanggal.trim();
+  const selesai = draft.tanggalSelesai.trim();
+  if (!DATE_REGEX.test(mulai)) {
+    return 'Tanggal mulai wajib berformat YYYY-MM-DD.';
+  }
+  if (selesai && !DATE_REGEX.test(selesai)) {
+    return 'Tanggal selesai harus berformat YYYY-MM-DD atau dikosongkan.';
+  }
+  if (selesai && selesai < mulai) {
+    return 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.';
+  }
+  if (draft.nama.trim().length < 2 || draft.nama.trim().length > 140) {
+    return 'Nama hari libur wajib diisi (2–140 karakter).';
+  }
+  if (!HARI_LIBUR_JENIS_OPTIONS.includes(draft.jenis)) {
+    return 'Jenis hari libur tidak valid.';
+  }
+  if (!HARI_LIBUR_SUMBER_OPTIONS.includes(draft.sumber)) {
+    return 'Sumber hari libur tidak valid.';
+  }
+  if (draft.keterangan.trim().length > 260) {
+    return 'Keterangan maksimal 260 karakter.';
+  }
+  return null;
+}
+

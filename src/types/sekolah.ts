@@ -235,3 +235,23 @@ export interface JadwalPentingItem {
   penanggungJawab: string;
   keterangan: string;
 }
+
+export type HariLiburJenis =
+  | 'Libur Nasional'
+  | 'Cuti Bersama'
+  | 'Libur Sekolah'
+  | 'Perubahan/Lainnya';
+
+export type HariLiburSumber = 'Pemerintah' | 'Manual';
+
+export interface HariLiburItem {
+  id: string;
+  tanggal: string; // YYYY-MM-DD
+  tanggalSelesai: string; // YYYY-MM-DD atau ''
+  nama: string;
+  jenis: HariLiburJenis;
+  sumber: HariLiburSumber;
+  keterangan: string;
+  aktif: boolean;
+}
+

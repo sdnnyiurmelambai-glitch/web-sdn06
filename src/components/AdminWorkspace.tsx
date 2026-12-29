@@ -52,6 +52,7 @@ import type {
   DataSekolah,
   GuruTendik,
   HariEfektifBulanan,
+  HariLiburItem,
   IzinOperasional,
   JadwalPentingItem,
   KaldikAgenda,
@@ -94,6 +95,7 @@ interface AdminWorkspaceProps {
   saprasList: SaprasItem[];
   agendaList: KaldikAgenda[];
   hariEfektifList: HariEfektifBulanan[];
+  hariLiburOverrides: HariLiburItem[];
   jadwalPentingList: JadwalPentingItem[];
   onDataUpdated: () => Promise<void>;
   onSiswaUpdated: () => Promise<void>;
@@ -193,6 +195,7 @@ export function AdminWorkspace({
   saprasList,
   agendaList,
   hariEfektifList,
+  hariLiburOverrides,
   jadwalPentingList,
   onDataUpdated,
   onSiswaUpdated,
@@ -1415,6 +1418,7 @@ export function AdminWorkspace({
                     adminUid={user.uid}
                     defaultTahunAjaran={schoolData.identitas.tahunAjaran}
                     hariEfektifList={hariEfektifList}
+                    hariLiburOverrides={hariLiburOverrides}
                     onUpdated={onKaldikUpdated}
                     onFeedback={handleFeedback}
                   />

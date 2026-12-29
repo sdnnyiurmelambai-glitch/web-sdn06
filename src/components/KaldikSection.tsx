@@ -6,8 +6,14 @@ import {
   MapPin,
   Users,
 } from 'lucide-react';
+import { KalenderHariLibur } from './KalenderHariLibur';
+import {
+  HARI_LIBUR_PEMERINTAH,
+  mergeHariLibur,
+} from '../data/hariLiburPemerintah';
 import type {
   HariEfektifBulanan,
+  HariLiburItem,
   JadwalPentingItem,
   JadwalPentingKategori,
   KaldikAgenda,
@@ -22,6 +28,7 @@ interface KaldikSectionProps {
   onSelectTab: (tab: KaldikTab) => void;
   agendaList: KaldikAgenda[];
   hariEfektifList: HariEfektifBulanan[];
+  hariLiburOverrides: HariLiburItem[];
   jadwalPentingList: JadwalPentingItem[];
 }
 
@@ -36,8 +43,19 @@ export function KaldikSection({
   onSelectTab,
   agendaList,
   hariEfektifList,
+  hariLiburOverrides,
   jadwalPentingList,
 }: KaldikSectionProps) {
+  const now = useMemo(() => new Date(), []);
+  const [calYear, setCalYear] = useState(now.getFullYear());
+  const [calMonth, setCalMonth] = useState(now.getMonth());
+  const [enamHariKerja, setEnamHariKerja] = useState(true);
+
+  const mergedHolidays = useMemo(
+    () => mergeHariLibur(HARI_LIBUR_PEMERINTAH, hariLiburOverrides),
+    [hariLiburOverrides]
+  );
+
   const [semesterAgenda, setSemesterAgenda] = useState<'Semua' | SemesterType>(
     'Semua'
   );
@@ -306,28 +324,52 @@ export function KaldikSection({
 
         {/* Tab 2: Hari Efektif */}
         {activeTab === 'hari-efektif' && (
-          <div className="mt-6 border-t border-emerald-950/10 pt-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-[#465A50]">
-                Rekapitulasi hari belajar efektif, minggu efektif, dan hari libur sekolah per bulan.
+          <div className="mt-6 space-y-8 border-t border-emerald-950/10 pt-6">
+            {/* Kalender Hari Libur & Cuti Bersama (SKB 3 Menteri + penyesuaian sekolah) */}
+            <div>
+              <p className="mb-3 text-sm text-[#465A50]">
+                Kalender hari efektif bulanan lengkap dengan hari libur nasional, cuti bersama pemerintah, dan penyesuaian libur sekolah.
               </p>
-              <div className="flex flex-wrap gap-1 rounded-lg bg-[#F5F7F5] p-1">
-                {(['Semua', 'Ganjil', 'Genap'] as const).map((sem) => (
-                  <button
-                    key={sem}
-                    type="button"
-                    onClick={() => setSemesterEfektif(sem)}
-                    className={`cursor-pointer whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-                      semesterEfektif === sem
-                        ? 'bg-emerald-700 text-white'
-                        : 'text-[#465A50] hover:text-[#0F1F18]'
-                    }`}
-                  >
-                    {sem === 'Semua' ? 'Semua' : `Semester ${sem}`}
-                  </button>
-                ))}
-              </div>
+              <KalenderHariLibur
+                items={mergedHolidays}
+                year={calYear}
+                monthIndex={calMonth}
+                onChangeMonth={(yr, mo) => {
+                  setCalYear(yr);
+                  setCalMonth(mo);
+                }}
+                enamHariKerja={enamHariKerja}
+                onToggleEnamHariKerja={setEnamHariKerja}
+              />
             </div>
+
+            <div className="border-t border-emerald-950/10 pt-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-display text-lg font-bold text-[#0F1F18]">
+                    Rekapitulasi Hari Efektif per Bulan
+                  </h3>
+                  <p className="text-sm text-[#465A50]">
+                    Ringkasan hari belajar efektif, minggu efektif, dan hari libur sekolah tiap semester.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-1 rounded-lg bg-[#F5F7F5] p-1">
+                  {(['Semua', 'Ganjil', 'Genap'] as const).map((sem) => (
+                    <button
+                      key={sem}
+                      type="button"
+                      onClick={() => setSemesterEfektif(sem)}
+                      className={`cursor-pointer whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        semesterEfektif === sem
+                          ? 'bg-emerald-700 text-white'
+                          : 'text-[#465A50] hover:text-[#0F1F18]'
+                      }`}
+                    >
+                      {sem === 'Semua' ? 'Semua' : `Semester ${sem}`}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
             {filteredHariEfektif.length === 0 ? (
               <div className="mt-6 rounded-2xl border border-dashed border-emerald-950/15 bg-[#F5F7F5] p-10 text-center">
@@ -498,6 +540,7 @@ export function KaldikSection({
                 </div>
               </div>
             )}
+            </div>
           </div>
         )}
 
