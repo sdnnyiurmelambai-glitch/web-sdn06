@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   Eye,
   EyeOff,
@@ -17,6 +17,7 @@ import {
   sendMemberPasswordReset,
   updateAkunPengguna,
 } from '../services/akunPenggunaStore';
+import { auth } from '../lib/firebase';
 import type { AkunPengguna, PeranPengguna } from '../types/sekolah';
 import {
   validateAkunPenggunaCreate,
@@ -64,21 +65,60 @@ export function AdminAkunTab({ adminUid, onFeedback }: AdminAkunTabProps) {
     'mt-1 w-full rounded-lg border border-emerald-950/15 bg-white px-3.5 py-2.5 text-sm text-[#0F1F18] placeholder:text-[#465A50]/60 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20';
   const labelClass = 'block text-sm font-semibold text-[#0F1F18]';
 
+  const onFeedbackRef = useRef(onFeedback);
+  onFeedbackRef.current = onFeedback;
+
   const refreshAccounts = useCallback(async () => {
+    const currentUser = auth.currentUser;
+    if (!adminUid || !currentUser || !currentUser.emailVerified) {
+      setAccounts([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const list = await loadAkunPenggunaList();
       setAccounts(list);
     } catch {
-      onFeedback('error', 'Gagal memuat daftar akun pengguna dari cloud.');
+      if (auth.currentUser) {
+        onFeedbackRef.current(
+          'error',
+          'Gagal memuat daftar akun pengguna dari cloud.'
+        );
+      }
     } finally {
       setLoading(false);
     }
-  }, [onFeedback]);
+  }, [adminUid]);
 
   useEffect(() => {
-    void refreshAccounts();
-  }, [refreshAccounts]);
+    let cancelled = false;
+    const currentUser = auth.currentUser;
+    if (!adminUid || !currentUser || !currentUser.emailVerified) {
+      setAccounts([]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    void loadAkunPenggunaList()
+      .then((list) => {
+        if (!cancelled) setAccounts(list);
+      })
+      .catch(() => {
+        if (!cancelled && auth.currentUser) {
+          onFeedbackRef.current(
+            'error',
+            'Gagal memuat daftar akun pengguna dari cloud.'
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [adminUid]);
 
   const resetForm = () => {
     setEditingId(null);

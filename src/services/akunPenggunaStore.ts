@@ -74,6 +74,10 @@ export function translateAuthError(error: unknown): string {
 }
 
 export async function loadAkunPenggunaList(): Promise<AkunPengguna[]> {
+  const currentUser = auth.currentUser;
+  if (!currentUser || !currentUser.emailVerified) {
+    return [];
+  }
   const path = 'akunPengguna';
   try {
     const snap = await getDocs(

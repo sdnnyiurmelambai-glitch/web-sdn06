@@ -9,7 +9,12 @@ import {
   validateAplikasiInternal,
   validateDokumentasi,
   validateGuru,
+  validateHariEfektif,
+  validateIzinOperasional,
+  validateJadwalPenting,
+  validateKaldikAgenda,
   validatePengumuman,
+  validateSaprasItem,
   validateSchoolProfile,
   type SchoolProfileDraft,
 } from './adminValidation';
@@ -448,3 +453,145 @@ test('validateAkunPenggunaCreate and validateAkunPenggunaUpdate enforce safe non
     null
   );
 });
+
+test('validateIzinOperasional and validateSaprasItem enforce safe bounds', () => {
+  assert.equal(
+    validateIzinOperasional({
+      nomorSk: '421.2/123/DISDIK/2020',
+      tanggalSk: '2020-05-12',
+      penerbit: 'Dinas Pendidikan Kabupaten Belitung Timur',
+      status: 'Aktif / Berlaku Tetap',
+      keterangan: 'SK pendirian dan operasional sekolah.',
+      dokumenUrl: 'https://drive.google.com/file/d/abc/view',
+    }),
+    null
+  );
+  assert.notEqual(
+    validateIzinOperasional({
+      nomorSk: '123',
+      tanggalSk: '',
+      penerbit: '',
+      status: '',
+      keterangan: '',
+      dokumenUrl: 'javascript:alert(1)',
+    }),
+    null
+  );
+  assert.equal(
+    validateSaprasItem({
+      nama: 'Ruang Kelas I',
+      kategori: 'Ruang Kelas',
+      jumlah: 6,
+      satuan: 'Ruang',
+      kondisi: 'Baik',
+      keterangan: 'Lengkap meja, kursi, dan papan tulis.',
+    }),
+    null
+  );
+  assert.notEqual(
+    validateSaprasItem({
+      nama: 'A',
+      kategori: 'Ruang Kelas',
+      jumlah: 1,
+      satuan: 'Ruang',
+      kondisi: 'Baik',
+      keterangan: '',
+    }),
+    null
+  );
+  assert.notEqual(
+    validateSaprasItem({
+      nama: 'Ruang Komputer',
+      kategori: 'Teknologi',
+      jumlah: -2,
+      satuan: 'Unit',
+      kondisi: 'Baik',
+      keterangan: '',
+    }),
+    null
+  );
+});
+
+test('validateKaldikAgenda, validateHariEfektif, and validateJadwalPenting enforce safe bounds', () => {
+  assert.equal(
+    validateKaldikAgenda({
+      semester: 'Ganjil',
+      tahunAjaran: '2026/2027',
+      bulan: 'Juli 2026',
+      tanggalMulai: '2026-07-13',
+      tanggalSelesai: '2026-07-15',
+      kegiatan: 'Hari Pertama Sekolah & MPLS',
+      kategori: 'Akademik',
+      keterangan: 'Pengenalan lingkungan sekolah.',
+      urutan: 1,
+    }),
+    null
+  );
+  assert.notEqual(
+    validateKaldikAgenda({
+      semester: 'Ganjil',
+      tahunAjaran: '2026/2027',
+      bulan: 'Juli 2026',
+      tanggalMulai: '2026-07-15',
+      tanggalSelesai: '2026-07-13',
+      kegiatan: 'Tanggal terbalik',
+      kategori: 'Akademik',
+      keterangan: '',
+      urutan: 1,
+    }),
+    null
+  );
+  assert.equal(
+    validateHariEfektif({
+      semester: 'Ganjil',
+      tahunAjaran: '2026/2027',
+      bulan: 'Agustus',
+      jumlahHariEfektif: 24,
+      jumlahHariLibur: 1,
+      jumlahMingguEfektif: 4,
+      keterangan: 'Libur HUT RI',
+      urutan: 2,
+    }),
+    null
+  );
+  assert.notEqual(
+    validateHariEfektif({
+      semester: 'Ganjil',
+      tahunAjaran: '2026/2027',
+      bulan: 'Agustus',
+      jumlahHariEfektif: 40,
+      jumlahHariLibur: 1,
+      jumlahMingguEfektif: 4,
+      keterangan: '',
+      urutan: 2,
+    }),
+    null
+  );
+  assert.equal(
+    validateJadwalPenting({
+      judul: 'Upacara Hari Kemerdekaan',
+      tanggal: '2026-08-17',
+      waktu: '07.30 – 09.00 WIB',
+      lokasi: 'Halaman Sekolah',
+      peserta: 'Seluruh Guru & Siswa',
+      kategori: 'Upacara',
+      penanggungJawab: 'Kepala Sekolah',
+      keterangan: 'Menggunakan seragam lengkap.',
+    }),
+    null
+  );
+  assert.notEqual(
+    validateJadwalPenting({
+      judul: 'A',
+      tanggal: '17-08-2026',
+      waktu: '',
+      lokasi: '',
+      peserta: '',
+      kategori: 'Upacara',
+      penanggungJawab: '',
+      keterangan: '',
+    }),
+    null
+  );
+});
+

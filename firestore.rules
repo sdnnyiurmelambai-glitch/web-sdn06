@@ -282,23 +282,154 @@ service cloud.firestore {
       data.updatedAt == request.time;
     }
 
+    function isValidIzinOperasional(data) {
+      return data.keys().hasAll([
+        'nomorSk', 'tanggalSk', 'penerbit', 'status', 'keterangan',
+        'updatedAt', 'updatedBy'
+      ]) &&
+      data.keys().hasOnly([
+        'nomorSk', 'tanggalSk', 'penerbit', 'status', 'keterangan',
+        'dokumenUrl', 'updatedAt', 'updatedBy'
+      ]) &&
+      data.nomorSk is string && data.nomorSk.size() <= 120 &&
+      data.tanggalSk is string && data.tanggalSk.size() <= 20 &&
+      data.penerbit is string && data.penerbit.size() <= 160 &&
+      data.status is string && data.status.size() <= 80 &&
+      data.keterangan is string && data.keterangan.size() <= 600 &&
+      (!('dokumenUrl' in data) || (
+        data.dokumenUrl is string &&
+        data.dokumenUrl.size() <= 500 &&
+        (data.dokumenUrl == '' || data.dokumenUrl.matches('^https://.*'))
+      )) &&
+      data.updatedAt == request.time &&
+      data.updatedBy == request.auth.uid;
+    }
+
+    function isValidSapras(data) {
+      return data.keys().hasAll([
+        'nama', 'kategori', 'jumlah', 'satuan', 'kondisi', 'keterangan',
+        'urutan', 'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'nama', 'kategori', 'jumlah', 'satuan', 'kondisi', 'keterangan',
+        'urutan', 'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      isBoundedString(data.nama, 2, 120) &&
+      data.kategori in [
+        'Ruang Kelas', 'Perpustakaan', 'Laboratorium', 'Ibadah',
+        'Olahraga', 'Sanitasi', 'Kantor', 'Teknologi', 'Lainnya'
+      ] &&
+      data.jumlah is number && data.jumlah >= 0 && data.jumlah <= 99999 &&
+      isBoundedString(data.satuan, 1, 30) &&
+      data.kondisi in ['Baik', 'Rusak Ringan', 'Rusak Berat'] &&
+      data.keterangan is string && data.keterangan.size() <= 260 &&
+      data.urutan is number && data.urutan >= 0 && data.urutan <= 999 &&
+      isBoundedString(data.authorId, 1, 128) &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidKaldikAgenda(data) {
+      return data.keys().hasAll([
+        'semester', 'tahunAjaran', 'bulan', 'tanggalMulai', 'tanggalSelesai',
+        'kegiatan', 'kategori', 'keterangan', 'urutan',
+        'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'semester', 'tahunAjaran', 'bulan', 'tanggalMulai', 'tanggalSelesai',
+        'kegiatan', 'kategori', 'keterangan', 'urutan',
+        'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.semester in ['Ganjil', 'Genap'] &&
+      isBoundedString(data.tahunAjaran, 4, 30) &&
+      isBoundedString(data.bulan, 2, 30) &&
+      isBoundedString(data.tanggalMulai, 10, 10) && data.tanggalMulai.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+      data.tanggalSelesai is string && data.tanggalSelesai.size() <= 10 &&
+      (data.tanggalSelesai == '' || data.tanggalSelesai.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')) &&
+      isBoundedString(data.kegiatan, 2, 160) &&
+      data.kategori in ['Akademik', 'Ujian', 'Libur', 'Pembagian Rapor', 'Lainnya'] &&
+      data.keterangan is string && data.keterangan.size() <= 300 &&
+      data.urutan is number && data.urutan >= 0 && data.urutan <= 999 &&
+      isBoundedString(data.authorId, 1, 128) &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidHariEfektif(data) {
+      return data.keys().hasAll([
+        'semester', 'tahunAjaran', 'bulan', 'jumlahHariEfektif',
+        'jumlahHariLibur', 'jumlahMingguEfektif', 'keterangan', 'urutan',
+        'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'semester', 'tahunAjaran', 'bulan', 'jumlahHariEfektif',
+        'jumlahHariLibur', 'jumlahMingguEfektif', 'keterangan', 'urutan',
+        'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.semester in ['Ganjil', 'Genap'] &&
+      isBoundedString(data.tahunAjaran, 4, 30) &&
+      isBoundedString(data.bulan, 2, 30) &&
+      data.jumlahHariEfektif is number && data.jumlahHariEfektif >= 0 && data.jumlahHariEfektif <= 31 &&
+      data.jumlahHariLibur is number && data.jumlahHariLibur >= 0 && data.jumlahHariLibur <= 31 &&
+      data.jumlahMingguEfektif is number && data.jumlahMingguEfektif >= 0 && data.jumlahMingguEfektif <= 6 &&
+      data.keterangan is string && data.keterangan.size() <= 260 &&
+      data.urutan is number && data.urutan >= 0 && data.urutan <= 99 &&
+      isBoundedString(data.authorId, 1, 128) &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidJadwalPenting(data) {
+      return data.keys().hasAll([
+        'judul', 'tanggal', 'waktu', 'lokasi', 'peserta',
+        'kategori', 'penanggungJawab', 'keterangan',
+        'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'judul', 'tanggal', 'waktu', 'lokasi', 'peserta',
+        'kategori', 'penanggungJawab', 'keterangan',
+        'authorId', 'createdAt', 'updatedAt'
+      ]) &&
+      isBoundedString(data.judul, 2, 160) &&
+      isBoundedString(data.tanggal, 10, 10) && data.tanggal.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+      data.waktu is string && data.waktu.size() <= 40 &&
+      data.lokasi is string && data.lokasi.size() <= 120 &&
+      data.peserta is string && data.peserta.size() <= 120 &&
+      data.kategori in ['Upacara', 'Asesmen', 'Rapat', 'Lomba', 'Perayaan', 'Lainnya'] &&
+      data.penanggungJawab is string && data.penanggungJawab.size() <= 100 &&
+      data.keterangan is string && data.keterangan.size() <= 320 &&
+      isBoundedString(data.authorId, 1, 128) &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
     // === Aturan Koleksi ===
-    // 1. Profil Sekolah Publik (configId: 'profile')
+    // 1. Profil Sekolah & Izin Operasional Publik (configId: 'profile' | 'izinOperasional')
     match /schoolConfig/{configId} {
-      allow get: if isValidId(configId) && configId == 'profile';
+      allow get: if isValidId(configId) && configId in ['profile', 'izinOperasional'];
       allow list: if false;
-      allow create: if isVerified() && isValidId(configId) && configId == 'profile' && isValidSchoolProfile(incoming()) && isAdmin();
-      allow update: if isVerified() && isValidId(configId) && configId == 'profile' && isValidSchoolProfile(incoming()) && isAdmin() &&
-        incoming().diff(existing()).affectedKeys().hasOnly([
-          'nama', 'tagline', 'subjudulLokasi', 'deskripsiSingkat', 'tahunAjaran',
-          'npsn', 'akreditasi', 'email', 'kepalaNama', 'kepalaJabatan',
-          'kepalaSalam', 'kepalaKutipan', 'kepalaParagraf', 'visi', 'misi',
-          'statGuru', 'statGuruKet', 'statSiswa', 'statSiswaKet',
-          'statRombel', 'statRombelKet', 'alamatBaris1', 'alamatBaris2',
-          'jamLayanan', 'teleponTampil', 'whatsappNomor', 'whatsappPesanAwal',
-          'didikInUrl', 'sidiaUrl', 'updatedAt', 'updatedBy'
-        ]);
-      allow delete: if isBootstrapAdmin() && isValidId(configId) && configId == 'profile';
+      allow create: if isVerified() && isValidId(configId) && (
+        (configId == 'profile' && isValidSchoolProfile(incoming())) ||
+        (configId == 'izinOperasional' && isValidIzinOperasional(incoming()))
+      ) && isAdmin();
+      allow update: if isVerified() && isValidId(configId) && (
+        (configId == 'profile' && isValidSchoolProfile(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'nama', 'tagline', 'subjudulLokasi', 'deskripsiSingkat', 'tahunAjaran',
+            'npsn', 'akreditasi', 'email', 'kepalaNama', 'kepalaJabatan',
+            'kepalaSalam', 'kepalaKutipan', 'kepalaParagraf', 'visi', 'misi',
+            'statGuru', 'statGuruKet', 'statSiswa', 'statSiswaKet',
+            'statRombel', 'statRombelKet', 'alamatBaris1', 'alamatBaris2',
+            'jamLayanan', 'teleponTampil', 'whatsappNomor', 'whatsappPesanAwal',
+            'didikInUrl', 'sidiaUrl', 'updatedAt', 'updatedBy'
+          ])) ||
+        (configId == 'izinOperasional' && isValidIzinOperasional(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'nomorSk', 'tanggalSk', 'penerbit', 'status', 'keterangan',
+            'dokumenUrl', 'updatedAt', 'updatedBy'
+          ]))
+      ) && isAdmin();
+      allow delete: if isBootstrapAdmin() && isValidId(configId) && configId in ['profile', 'izinOperasional'];
     }
 
     // 2. Guru & Tenaga Kependidikan Publik
@@ -442,6 +573,81 @@ service cloud.firestore {
           'tempatLahir', 'tanggalLahir', 'nis', 'nisn', 'updatedAt'
         ]);
       allow delete: if isVerified() && isValidId(siswaId) && isAdmin();
+    }
+
+    // 10. Data Sarana & Prasarana (Sapras) Sekolah Publik
+    match /sapras/{saprasId} {
+      allow get: if isValidId(saprasId);
+      allow list: if resource.data.kondisi in ['Baik', 'Rusak Ringan', 'Rusak Berat'];
+      allow create: if isVerified() && isValidId(saprasId) && isValidSapras(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() && isValidId(saprasId) && isValidSapras(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'nama', 'kategori', 'jumlah', 'satuan', 'kondisi', 'keterangan', 'urutan', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(saprasId) && isAdmin();
+    }
+
+    // 11. Agenda Semester (Kalender Pendidikan) Publik
+    match /kaldikAgenda/{agendaId} {
+      allow get: if isValidId(agendaId);
+      allow list: if resource.data.semester in ['Ganjil', 'Genap'];
+      allow create: if isVerified() && isValidId(agendaId) && isValidKaldikAgenda(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() && isValidId(agendaId) && isValidKaldikAgenda(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'semester', 'tahunAjaran', 'bulan', 'tanggalMulai', 'tanggalSelesai',
+          'kegiatan', 'kategori', 'keterangan', 'urutan', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(agendaId) && isAdmin();
+    }
+
+    // 12. Rekap Hari Efektif per Bulan Publik
+    match /hariEfektif/{hariId} {
+      allow get: if isValidId(hariId);
+      allow list: if resource.data.semester in ['Ganjil', 'Genap'];
+      allow create: if isVerified() && isValidId(hariId) && isValidHariEfektif(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() && isValidId(hariId) && isValidHariEfektif(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'semester', 'tahunAjaran', 'bulan', 'jumlahHariEfektif',
+          'jumlahHariLibur', 'jumlahMingguEfektif', 'keterangan', 'urutan', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(hariId) && isAdmin();
+    }
+
+    // 13. Jadwal Kegiatan Penting Sekolah Publik
+    match /jadwalPenting/{jadwalId} {
+      allow get: if isValidId(jadwalId);
+      allow list: if resource.data.kategori in ['Upacara', 'Asesmen', 'Rapat', 'Lomba', 'Perayaan', 'Lainnya'];
+      allow create: if isVerified() && isValidId(jadwalId) && isValidJadwalPenting(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() && isValidId(jadwalId) && isValidJadwalPenting(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'judul', 'tanggal', 'waktu', 'lokasi', 'peserta',
+          'kategori', 'penanggungJawab', 'keterangan', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(jadwalId) && isAdmin();
     }
   }
 }

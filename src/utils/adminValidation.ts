@@ -2,10 +2,20 @@ import type {
   AplikasiInternal,
   DokumentasiKegiatan,
   GuruTendik,
+  HariEfektifBulanan,
+  IzinOperasional,
+  JadwalPentingItem,
+  JadwalPentingKategori,
+  KaldikAgenda,
+  KaldikAgendaKategori,
   KategoriGuru,
   KategoriPengumuman,
   Pengumuman,
   PeranPengguna,
+  SaprasItem,
+  SaprasKategori,
+  SaprasKondisi,
+  SemesterType,
 } from '../types/sekolah';
 
 export const ADMIN_BOOTSTRAP_EMAIL = 'sdnnyiurmelambai@gmail.com';
@@ -319,3 +329,204 @@ export function validateAkunPenggunaUpdate(
   return null;
 }
 
+export const SAPRAS_KATEGORI_OPTIONS: SaprasKategori[] = [
+  'Ruang Kelas',
+  'Perpustakaan',
+  'Laboratorium',
+  'Ibadah',
+  'Olahraga',
+  'Sanitasi',
+  'Kantor',
+  'Teknologi',
+  'Lainnya',
+];
+
+export const SAPRAS_KONDISI_OPTIONS: SaprasKondisi[] = [
+  'Baik',
+  'Rusak Ringan',
+  'Rusak Berat',
+];
+
+export function validateIzinOperasional(draft: IzinOperasional): string | null {
+  if (draft.nomorSk.trim().length > 120) {
+    return 'Nomor SK maksimal 120 karakter.';
+  }
+  if (draft.tanggalSk.trim().length > 20) {
+    return 'Tanggal SK maksimal 20 karakter.';
+  }
+  if (draft.penerbit.trim().length > 160) {
+    return 'Instansi penerbit maksimal 160 karakter.';
+  }
+  if (draft.status.trim().length > 80) {
+    return 'Status izin operasional maksimal 80 karakter.';
+  }
+  if (draft.keterangan.trim().length > 600) {
+    return 'Keterangan maksimal 600 karakter.';
+  }
+  if (draft.dokumenUrl && draft.dokumenUrl.trim().length > 0) {
+    const docUrl = draft.dokumenUrl.trim();
+    if (docUrl.length > 500) {
+      return 'Link dokumen SK maksimal 500 karakter.';
+    }
+    if (!HTTPS_REGEX.test(docUrl)) {
+      return 'Link dokumen SK wajib diawali dengan https://';
+    }
+  }
+  return null;
+}
+
+export function validateSaprasItem(
+  draft: Omit<SaprasItem, 'id'>
+): string | null {
+  if (draft.nama.trim().length < 2 || draft.nama.trim().length > 120) {
+    return 'Nama sarana/prasarana wajib diisi (2–120 karakter).';
+  }
+  if (!SAPRAS_KATEGORI_OPTIONS.includes(draft.kategori)) {
+    return 'Kategori sapras tidak valid.';
+  }
+  if (
+    !Number.isFinite(draft.jumlah) ||
+    draft.jumlah < 0 ||
+    draft.jumlah > 99999
+  ) {
+    return 'Jumlah harus berupa angka antara 0 dan 99.999.';
+  }
+  if (draft.satuan.trim().length < 1 || draft.satuan.trim().length > 30) {
+    return 'Satuan wajib diisi (contoh: Ruang, Unit, Set).';
+  }
+  if (!SAPRAS_KONDISI_OPTIONS.includes(draft.kondisi)) {
+    return 'Kondisi harus Baik, Rusak Ringan, atau Rusak Berat.';
+  }
+  if (draft.keterangan.trim().length > 260) {
+    return 'Keterangan maksimal 260 karakter.';
+  }
+  return null;
+}
+
+export const SEMESTER_OPTIONS: SemesterType[] = ['Ganjil', 'Genap'];
+
+export const KALDIK_AGENDA_KATEGORI_OPTIONS: KaldikAgendaKategori[] = [
+  'Akademik',
+  'Ujian',
+  'Libur',
+  'Pembagian Rapor',
+  'Lainnya',
+];
+
+export const JADWAL_PENTING_KATEGORI_OPTIONS: JadwalPentingKategori[] = [
+  'Upacara',
+  'Asesmen',
+  'Rapat',
+  'Lomba',
+  'Perayaan',
+  'Lainnya',
+];
+
+export function validateKaldikAgenda(
+  draft: Omit<KaldikAgenda, 'id'>
+): string | null {
+  if (!SEMESTER_OPTIONS.includes(draft.semester)) {
+    return 'Semester harus Ganjil atau Genap.';
+  }
+  if (
+    draft.tahunAjaran.trim().length < 4 ||
+    draft.tahunAjaran.trim().length > 30
+  ) {
+    return 'Tahun ajaran wajib diisi (4–30 karakter).';
+  }
+  if (draft.bulan.trim().length < 2 || draft.bulan.trim().length > 30) {
+    return 'Bulan wajib diisi (mis. Juli 2026).';
+  }
+  if (!DATE_REGEX.test(draft.tanggalMulai.trim())) {
+    return 'Tanggal mulai wajib diisi dengan format YYYY-MM-DD.';
+  }
+  const selesai = draft.tanggalSelesai.trim();
+  if (selesai && !DATE_REGEX.test(selesai)) {
+    return 'Tanggal selesai harus berformat YYYY-MM-DD atau dikosongkan.';
+  }
+  if (selesai && selesai < draft.tanggalMulai.trim()) {
+    return 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.';
+  }
+  if (draft.kegiatan.trim().length < 2 || draft.kegiatan.trim().length > 160) {
+    return 'Nama kegiatan wajib diisi (2–160 karakter).';
+  }
+  if (!KALDIK_AGENDA_KATEGORI_OPTIONS.includes(draft.kategori)) {
+    return 'Kategori agenda tidak valid.';
+  }
+  if (draft.keterangan.trim().length > 300) {
+    return 'Keterangan maksimal 300 karakter.';
+  }
+  return null;
+}
+
+export function validateHariEfektif(
+  draft: Omit<HariEfektifBulanan, 'id'>
+): string | null {
+  if (!SEMESTER_OPTIONS.includes(draft.semester)) {
+    return 'Semester harus Ganjil atau Genap.';
+  }
+  if (
+    draft.tahunAjaran.trim().length < 4 ||
+    draft.tahunAjaran.trim().length > 30
+  ) {
+    return 'Tahun ajaran wajib diisi (4–30 karakter).';
+  }
+  if (draft.bulan.trim().length < 2 || draft.bulan.trim().length > 30) {
+    return 'Nama bulan wajib diisi (mis. Juli).';
+  }
+  if (
+    !Number.isFinite(draft.jumlahHariEfektif) ||
+    draft.jumlahHariEfektif < 0 ||
+    draft.jumlahHariEfektif > 31
+  ) {
+    return 'Jumlah hari efektif harus angka 0 sampai 31.';
+  }
+  if (
+    !Number.isFinite(draft.jumlahHariLibur) ||
+    draft.jumlahHariLibur < 0 ||
+    draft.jumlahHariLibur > 31
+  ) {
+    return 'Jumlah hari libur harus angka 0 sampai 31.';
+  }
+  if (
+    !Number.isFinite(draft.jumlahMingguEfektif) ||
+    draft.jumlahMingguEfektif < 0 ||
+    draft.jumlahMingguEfektif > 6
+  ) {
+    return 'Jumlah minggu efektif harus angka 0 sampai 6.';
+  }
+  if (draft.keterangan.trim().length > 260) {
+    return 'Keterangan maksimal 260 karakter.';
+  }
+  return null;
+}
+
+export function validateJadwalPenting(
+  draft: Omit<JadwalPentingItem, 'id'>
+): string | null {
+  if (draft.judul.trim().length < 2 || draft.judul.trim().length > 160) {
+    return 'Judul kegiatan penting wajib diisi (2–160 karakter).';
+  }
+  if (!DATE_REGEX.test(draft.tanggal.trim())) {
+    return 'Tanggal kegiatan wajib berformat YYYY-MM-DD.';
+  }
+  if (draft.waktu.trim().length > 40) {
+    return 'Waktu maksimal 40 karakter.';
+  }
+  if (draft.lokasi.trim().length > 120) {
+    return 'Lokasi maksimal 120 karakter.';
+  }
+  if (draft.peserta.trim().length > 120) {
+    return 'Peserta maksimal 120 karakter.';
+  }
+  if (!JADWAL_PENTING_KATEGORI_OPTIONS.includes(draft.kategori)) {
+    return 'Kategori kegiatan penting tidak valid.';
+  }
+  if (draft.penanggungJawab.trim().length > 100) {
+    return 'Penanggung jawab maksimal 100 karakter.';
+  }
+  if (draft.keterangan.trim().length > 320) {
+    return 'Keterangan maksimal 320 karakter.';
+  }
+  return null;
+}

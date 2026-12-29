@@ -109,6 +109,7 @@ export type SectionId =
   | 'profil'
   | 'guru'
   | 'rombel'
+  | 'kaldik'
   | 'pengumuman'
   | 'dokumentasi'
   | 'aplikasi'
@@ -142,4 +143,95 @@ export interface Siswa {
 
 export type SiswaDraft = Omit<Siswa, 'id'>;
 
+export type ProfilTab =
+  | 'sambutan'
+  | 'visi-misi'
+  | 'izin-operasional'
+  | 'sapras';
 
+export interface IzinOperasional {
+  nomorSk: string;
+  tanggalSk: string;
+  penerbit: string;
+  status: string;
+  keterangan: string;
+  dokumenUrl?: string;
+}
+
+export type SaprasKategori =
+  | 'Ruang Kelas'
+  | 'Perpustakaan'
+  | 'Laboratorium'
+  | 'Ibadah'
+  | 'Olahraga'
+  | 'Sanitasi'
+  | 'Kantor'
+  | 'Teknologi'
+  | 'Lainnya';
+
+export type SaprasKondisi = 'Baik' | 'Rusak Ringan' | 'Rusak Berat';
+
+export interface SaprasItem {
+  id: string;
+  nama: string;
+  kategori: SaprasKategori;
+  jumlah: number;
+  satuan: string;
+  kondisi: SaprasKondisi;
+  keterangan: string;
+}
+
+export type KaldikTab = 'agenda' | 'hari-efektif' | 'kegiatan-penting';
+export type SemesterType = 'Ganjil' | 'Genap';
+
+export type KaldikAgendaKategori =
+  | 'Akademik'
+  | 'Ujian'
+  | 'Libur'
+  | 'Pembagian Rapor'
+  | 'Lainnya';
+
+export interface KaldikAgenda {
+  id: string;
+  semester: SemesterType;
+  tahunAjaran: string;
+  bulan: string;
+  tanggalMulai: string; // YYYY-MM-DD
+  tanggalSelesai: string; // YYYY-MM-DD atau ''
+  kegiatan: string;
+  kategori: KaldikAgendaKategori;
+  keterangan: string;
+  urutan: number;
+}
+
+export interface HariEfektifBulanan {
+  id: string;
+  semester: SemesterType;
+  tahunAjaran: string;
+  bulan: string;
+  jumlahHariEfektif: number;
+  jumlahHariLibur: number;
+  jumlahMingguEfektif: number;
+  keterangan: string;
+  urutan: number;
+}
+
+export type JadwalPentingKategori =
+  | 'Upacara'
+  | 'Asesmen'
+  | 'Rapat'
+  | 'Lomba'
+  | 'Perayaan'
+  | 'Lainnya';
+
+export interface JadwalPentingItem {
+  id: string;
+  judul: string;
+  tanggal: string; // YYYY-MM-DD
+  waktu: string;
+  lokasi: string;
+  peserta: string;
+  kategori: JadwalPentingKategori;
+  penanggungJawab: string;
+  keterangan: string;
+}

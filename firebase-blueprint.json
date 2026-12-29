@@ -263,6 +263,154 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "IzinOperasional": {
+      "title": "IzinOperasional",
+      "description": "Data resmi Izin Operasional SDN 06 Nyiur Melambai (configId: 'izinOperasional').",
+      "type": "object",
+      "properties": {
+        "nomorSk": { "type": "string", "maxLength": 120 },
+        "tanggalSk": { "type": "string", "maxLength": 20 },
+        "penerbit": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "maxLength": 80 },
+        "keterangan": { "type": "string", "maxLength": 600 },
+        "dokumenUrl": { "type": "string", "maxLength": 500, "description": "Opsional: tautan Google Drive / PDF SK Izin Operasional (diawali https://)" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "nomorSk",
+        "tanggalSk",
+        "penerbit",
+        "status",
+        "keterangan",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "SaprasItem": {
+      "title": "SaprasItem",
+      "description": "Data sarana dan prasarana sekolah yang dikelola oleh admin.",
+      "type": "object",
+      "properties": {
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "kategori": { "type": "string", "enum": ["Ruang Kelas", "Perpustakaan", "Laboratorium", "Ibadah", "Olahraga", "Sanitasi", "Kantor", "Teknologi", "Lainnya"] },
+        "jumlah": { "type": "number" },
+        "satuan": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "kondisi": { "type": "string", "enum": ["Baik", "Rusak Ringan", "Rusak Berat"] },
+        "keterangan": { "type": "string", "maxLength": 260 },
+        "urutan": { "type": "number" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "nama",
+        "kategori",
+        "jumlah",
+        "satuan",
+        "kondisi",
+        "keterangan",
+        "urutan",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "KaldikAgenda": {
+      "title": "KaldikAgenda",
+      "description": "Agenda kalender pendidikan per semester (Ganjil/Genap) yang dikelola oleh admin sekolah.",
+      "type": "object",
+      "properties": {
+        "semester": { "type": "string", "enum": ["Ganjil", "Genap"] },
+        "tahunAjaran": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "bulan": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "tanggalMulai": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "tanggalSelesai": { "type": "string", "maxLength": 10, "description": "Opsional: YYYY-MM-DD atau string kosong jika kegiatan 1 hari" },
+        "kegiatan": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "kategori": { "type": "string", "enum": ["Akademik", "Ujian", "Libur", "Pembagian Rapor", "Lainnya"] },
+        "keterangan": { "type": "string", "maxLength": 300 },
+        "urutan": { "type": "number" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "semester",
+        "tahunAjaran",
+        "bulan",
+        "tanggalMulai",
+        "tanggalSelesai",
+        "kegiatan",
+        "kategori",
+        "keterangan",
+        "urutan",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HariEfektifBulanan": {
+      "title": "HariEfektifBulanan",
+      "description": "Rekapitulasi jumlah hari efektif, minggu efektif, dan hari libur per bulan untuk tiap semester.",
+      "type": "object",
+      "properties": {
+        "semester": { "type": "string", "enum": ["Ganjil", "Genap"] },
+        "tahunAjaran": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "bulan": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "jumlahHariEfektif": { "type": "number" },
+        "jumlahHariLibur": { "type": "number" },
+        "jumlahMingguEfektif": { "type": "number" },
+        "keterangan": { "type": "string", "maxLength": 260 },
+        "urutan": { "type": "number" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "semester",
+        "tahunAjaran",
+        "bulan",
+        "jumlahHariEfektif",
+        "jumlahHariLibur",
+        "jumlahMingguEfektif",
+        "keterangan",
+        "urutan",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "JadwalPentingItem": {
+      "title": "JadwalPentingItem",
+      "description": "Jadwal kegiatan penting sekolah (upacara, asesmen, rapat, lomba, perayaan, dll.).",
+      "type": "object",
+      "properties": {
+        "judul": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "tanggal": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "waktu": { "type": "string", "maxLength": 40 },
+        "lokasi": { "type": "string", "maxLength": 120 },
+        "peserta": { "type": "string", "maxLength": 120 },
+        "kategori": { "type": "string", "enum": ["Upacara", "Asesmen", "Rapat", "Lomba", "Perayaan", "Lainnya"] },
+        "penanggungJawab": { "type": "string", "maxLength": 100 },
+        "keterangan": { "type": "string", "maxLength": 320 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "judul",
+        "tanggal",
+        "waktu",
+        "lokasi",
+        "peserta",
+        "kategori",
+        "penanggungJawab",
+        "keterangan",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -301,6 +449,22 @@
     "/siswa/{siswaId}": {
       "schema": { "$ref": "#/entities/Siswa" },
       "description": "Daftar siswa terdaftar berdasarkan Kelas (1–6) dan Rombel (mis. 6 A, 6 B). Dibaca publik pada menu Rombel, dikelola hanya oleh admin."
+    },
+    "/sapras/{saprasId}": {
+      "schema": { "$ref": "#/entities/SaprasItem" },
+      "description": "Data sarana dan prasarana sekolah publik. Dibaca publik pada menu Profil → Sapras, dikelola hanya oleh admin."
+    },
+    "/kaldikAgenda/{agendaId}": {
+      "schema": { "$ref": "#/entities/KaldikAgenda" },
+      "description": "Agenda kalender pendidikan per semester. Dibaca publik pada menu Kaldik & Jadwal → Agenda Semester, dikelola hanya oleh admin."
+    },
+    "/hariEfektif/{hariId}": {
+      "schema": { "$ref": "#/entities/HariEfektifBulanan" },
+      "description": "Rekap hari efektif per bulan. Dibaca publik pada menu Kaldik & Jadwal → Hari Efektif, dikelola hanya oleh admin."
+    },
+    "/jadwalPenting/{jadwalId}": {
+      "schema": { "$ref": "#/entities/JadwalPentingItem" },
+      "description": "Jadwal kegiatan penting sekolah. Dibaca publik pada menu Kaldik & Jadwal → Jadwal Kegiatan Penting, dikelola hanya oleh admin."
     }
   }
 }

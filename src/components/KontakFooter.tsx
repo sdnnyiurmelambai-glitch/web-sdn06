@@ -1,4 +1,4 @@
-import { Mail, MapPin, MessageCircle, Clock } from 'lucide-react';
+import { Clock, ExternalLink, Globe, Mail, MapPin, MessageCircle } from 'lucide-react';
 import type { DataSekolah } from '../types/sekolah';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -123,11 +123,22 @@ export function SiteFooter({ identitas, onOpenAdmin }: SiteFooterProps) {
           </p>
         </div>
 
-        <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5 text-sm text-emerald-200/80 sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; 2026 {identitas.nama}. Hak cipta dilindungi.</p>
+        <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5 text-sm text-emerald-200/80 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1">
+            <a
+              href="https://sdnnyiurmelambai-glitch.github.io/web-sdn06/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex max-w-full items-center gap-1.5 break-all text-xs font-medium text-emerald-100 underline-offset-4 transition-colors hover:text-amber-300 hover:underline sm:text-sm"
+            >
+              <Globe className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+              <span>https://sdnnyiurmelambai-glitch.github.io/web-sdn06/</span>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />
+            </a>
+            <p>&copy; 2026 {identitas.nama}. Hak cipta dilindungi.</p>
+          </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <PWAInstallButton />
-            <p className="tabular-nums">NPSN {identitas.npsn}</p>
             <button
               type="button"
               onClick={onOpenAdmin}
