@@ -145,4 +145,36 @@ export function getDokumentasiFotoList(
   return single ? [single] : [];
 }
 
+export const SAPRAS_FOTO_PREFIX = 'sapras-foto-';
+
+/**
+ * Menandai apakah item dokumentasi adalah foto sekolah / sarana & prasarana
+ * yang dikelola dari Portal Admin → Sapras (tetap memakai koleksi dokumentasi).
+ */
+export function isFotoSekolahSapras(
+  item: Pick<DokumentasiKegiatan, 'id'>
+): boolean {
+  return item.id.startsWith(SAPRAS_FOTO_PREFIX);
+}
+
+/**
+ * Memisahkan foto dokumentasi kegiatan dengan foto-foto sekolah (Sapras).
+ */
+export function partitionDokumentasi(items: DokumentasiKegiatan[]): {
+  kegiatan: DokumentasiKegiatan[];
+  fotoSekolah: DokumentasiKegiatan[];
+} {
+  const kegiatan: DokumentasiKegiatan[] = [];
+  const fotoSekolah: DokumentasiKegiatan[] = [];
+  for (const item of items) {
+    if (isFotoSekolahSapras(item)) {
+      fotoSekolah.push(item);
+    } else {
+      kegiatan.push(item);
+    }
+  }
+  return { kegiatan, fotoSekolah };
+}
+
+
 

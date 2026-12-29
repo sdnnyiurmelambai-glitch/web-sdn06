@@ -747,11 +747,14 @@ export async function saveDokumentasi(
   dok: Omit<DokumentasiKegiatan, 'id'>,
   uid: string,
   existingId?: string,
-  urutan = 10
+  urutan = 10,
+  idPrefix = 'dok'
 ): Promise<string> {
   const id = existingId
     ? sanitizeDocId(existingId)
-    : sanitizeDocId(`dok-${dok.tanggal}-${dok.judul}-${Date.now().toString(36)}`);
+    : sanitizeDocId(
+        `${idPrefix}-${dok.tanggal}-${dok.judul}-${Date.now().toString(36)}`
+      );
   const path = `dokumentasi/${id}`;
   const docRef = doc(db, 'dokumentasi', id);
 

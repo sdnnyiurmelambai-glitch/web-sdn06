@@ -30,6 +30,7 @@ interface AdminDokumentasiTabProps {
   hasCloudDocs: boolean;
   onDataUpdated: () => Promise<void>;
   onFeedback: (type: 'success' | 'error', text: string) => void;
+  mode?: 'kegiatan' | 'sapras';
 }
 
 interface DokumentasiFormState {
@@ -53,7 +54,11 @@ export function AdminDokumentasiTab({
   hasCloudDocs,
   onDataUpdated,
   onFeedback,
+  mode = 'kegiatan',
 }: AdminDokumentasiTabProps) {
+  const isSapras = mode === 'sapras';
+  const idPrefix = isSapras ? 'sapras-foto' : 'dok';
+  const inputId = `upload-foto-dokumentasi-${mode}`;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [busy, setBusy] = useState(false);
   const [processingPhoto, setProcessingPhoto] = useState(false);
@@ -209,20 +214,27 @@ export function AdminDokumentasiTab({
         payload,
         userId,
         editingId ?? undefined,
-        editingId ? 10 : Math.max(1, dokumentasiList.length + 1)
+        editingId ? 10 : Math.max(1, dokumentasiList.length + 1),
+        idPrefix
       );
       await onDataUpdated();
       onFeedback(
         'success',
         editingId
-          ? 'Dokumentasi kegiatan berhasil diperbarui.'
-          : `${form.fotos.length} foto dokumentasi kegiatan berhasil diunggah.`
+          ? isSapras
+            ? 'Foto sekolah berhasil diperbarui.'
+            : 'Dokumentasi kegiatan berhasil diperbarui.'
+          : isSapras
+            ? `${form.fotos.length} foto sekolah berhasil diunggah.`
+            : `${form.fotos.length} foto dokumentasi kegiatan berhasil diunggah.`
       );
       resetForm();
     } catch {
       onFeedback(
         'error',
-        'Gagal menyimpan dokumentasi ke cloud. Periksa ukuran foto dan coba lagi.'
+        isSapras
+          ? 'Gagal menyimpan foto sekolah ke cloud. Periksa ukuran foto dan coba lagi.'
+          : 'Gagal menyimpan dokumentasi ke cloud. Periksa ukuran foto dan coba lagi.'
       );
     } finally {
       setBusy(false);
@@ -236,9 +248,19 @@ export function AdminDokumentasiTab({
       await onDataUpdated();
       if (editingId === id) resetForm();
       setConfirmDeleteId(null);
-      onFeedback('success', 'Dokumentasi kegiatan berhasil dihapus.');
+      onFeedback(
+        'success',
+        isSapras
+          ? 'Foto sekolah berhasil dihapus.'
+          : 'Dokumentasi kegiatan berhasil dihapus.'
+      );
     } catch {
-      onFeedback('error', 'Gagal menghapus dokumentasi kegiatan.');
+      onFeedback(
+        'error',
+        isSapras
+          ? 'Gagal menghapus foto sekolah.'
+          : 'Gagal menghapus dokumentasi kegiatan.'
+      );
     } finally {
       setBusy(false);
     }
@@ -252,7 +274,7 @@ export function AdminDokumentasiTab({
 
   return (
     <div className="mt-6 space-y-6">
-      {!hasCloudDocs && dokumentasiList.length === 0 && (
+      {!isSapras && !hasCloudDocs && dokumentasiList.length === 0 && (
         <div className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-950 ring-1 ring-amber-200">
           Belum ada foto dokumentasi kegiatan. Unggah 1 hingga{' '}
           {MAX_DOKUMENTASI_FOTOS} foto per kegiatan melalui formulir di bawah
@@ -270,12 +292,18 @@ export function AdminDokumentasiTab({
             {editingId ? (
               <>
                 <Pencil className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-                <span>Edit Dokumentasi</span>
+                <span>
+                  {isSapras ? 'Edit Foto Sekolah' : 'Edit Dokumentasi'}
+                </span>
               </>
             ) : (
               <>
                 <Plus className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-                <span>Unggah Foto Kegiatan Baru</span>
+                <span>
+                  {isSapras
+                    ? 'Unggah Foto Sekolah / Fasilitas Baru'
+                    : 'Unggah Foto Kegiatan Baru'}
+                </span>
               </>
             )}
           </h3>
@@ -294,7 +322,8 @@ export function AdminDokumentasiTab({
         <div>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className={labelClass}>
-              Foto Kegiatan ({form.fotos.length}/{MAX_DOKUMENTASI_FOTOS})
+              {isSapras ? 'Foto Sekolah / Fasilitas' : 'Foto Kegiatan'} (
+              {form.fotos.length}/{MAX_DOKUMENTASI_FOTOS})
             </span>
             {totalBytes > 0 && (
               <span className="tabular-nums text-xs font-medium text-[#465A50]">
@@ -304,7 +333,7 @@ export function AdminDokumentasiTab({
           </div>
           <p className="mt-0.5 text-xs text-[#465A50]">
             Anda dapat mengunggah 1 hingga {MAX_DOKUMENTASI_FOTOS} foto dalam
-            satu kegiatan (JPG, PNG, atau WebP). Foto pertama menjadi sampul.
+            satu {isSapras ? 'album lokasi/fasilitas' : 'kegiatan'} (JPG, PNG, atau WebP). Foto pertama menjadi sampul.
           </p>
 
           <input
@@ -315,12 +344,12 @@ export function AdminDokumentasiTab({
             onChange={handleFileChange}
             disabled={processingPhoto || remainingSlots <= 0}
             className="sr-only"
-            id="upload-foto-dokumentasi"
+            id={inputId}
           />
 
           {form.fotos.length === 0 ? (
             <label
-              htmlFor="upload-foto-dokumentasi"
+              htmlFor={inputId}
               className="mt-2.5 flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-emerald-700/40 bg-white px-4 py-6 text-center transition-colors hover:border-emerald-700 hover:bg-emerald-50/40"
             >
               <ImagePlus
@@ -391,7 +420,7 @@ export function AdminDokumentasiTab({
 
               {remainingSlots > 0 && (
                 <label
-                  htmlFor="upload-foto-dokumentasi"
+                  htmlFor={inputId}
                   className="flex min-h-[112px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-emerald-700/40 bg-white px-2 py-3 text-center transition-colors hover:border-emerald-700 hover:bg-emerald-50/40"
                 >
                   <ImagePlus
@@ -412,18 +441,22 @@ export function AdminDokumentasiTab({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <label className={`${labelClass} sm:col-span-2`}>
-            Judul Kegiatan
+            {isSapras ? 'Judul Foto / Nama Fasilitas' : 'Judul Kegiatan'}
             <input
               className={inputClass}
               value={form.judul}
               onChange={(e) => setForm({ ...form, judul: e.target.value })}
-              placeholder="Mis. Upacara Bendera & Senam Pagi Bersama"
+              placeholder={
+                isSapras
+                  ? 'Mis. Gedung Utama & Halaman Sekolah'
+                  : 'Mis. Upacara Bendera & Senam Pagi Bersama'
+              }
               maxLength={120}
               required
             />
           </label>
           <label className={labelClass}>
-            Tanggal Kegiatan
+            {isSapras ? 'Tanggal Pengambilan Foto' : 'Tanggal Kegiatan'}
             <input
               type="date"
               className={`${inputClass} tabular-nums`}
@@ -435,12 +468,16 @@ export function AdminDokumentasiTab({
         </div>
 
         <label className={labelClass}>
-          Keterangan Kegiatan
+          {isSapras ? 'Keterangan Foto / Fasilitas' : 'Keterangan Kegiatan'}
           <textarea
             className={`${inputClass} min-h-[88px] resize-y`}
             value={form.keterangan}
             onChange={(e) => setForm({ ...form, keterangan: e.target.value })}
-            placeholder="Tuliskan deskripsi singkat mengenai kegiatan, peserta, atau momen penting pada foto-foto ini."
+            placeholder={
+              isSapras
+                ? 'Tuliskan deskripsi singkat mengenai ruang, fasilitas, atau area sekolah pada foto-foto ini.'
+                : 'Tuliskan deskripsi singkat mengenai kegiatan, peserta, atau momen penting pada foto-foto ini.'
+            }
             maxLength={400}
             required
           />
@@ -469,7 +506,9 @@ export function AdminDokumentasiTab({
               ? 'Menyimpan...'
               : editingId
                 ? 'Simpan Perubahan'
-                : 'Unggah Dokumentasi'}
+                : isSapras
+                  ? 'Unggah Foto Sekolah'
+                  : 'Unggah Dokumentasi'}
           </button>
         </div>
       </form>
@@ -477,12 +516,16 @@ export function AdminDokumentasiTab({
       {/* Daftar Dokumentasi Saat Ini */}
       <div className="space-y-3">
         <h3 className="text-sm font-semibold text-[#0F1F18]">
-          Daftar Dokumentasi Tersimpan ({dokumentasiList.length})
+          {isSapras
+            ? `Daftar Foto Sekolah Tersimpan (${dokumentasiList.length})`
+            : `Daftar Dokumentasi Tersimpan (${dokumentasiList.length})`}
         </h3>
 
         {dokumentasiList.length === 0 && (
           <p className="rounded-xl border border-dashed border-emerald-950/15 bg-[#F5F7F5] px-4 py-6 text-center text-sm text-[#465A50]">
-            Belum ada foto kegiatan yang diunggah.
+            {isSapras
+              ? 'Belum ada foto sekolah yang diunggah dari menu Sapras.'
+              : 'Belum ada foto kegiatan yang diunggah.'}
           </p>
         )}
 

@@ -133,15 +133,17 @@ export function DokumentasiModal({ item, onClose }: DokumentasiModalProps) {
         )}
 
         <div className="p-4 sm:p-8">
-          <p className="inline-flex flex-wrap items-center gap-1.5 text-xs font-medium text-emerald-700 sm:gap-2 sm:text-sm">
-            <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <time dateTime={item.tanggal}>
-              {formatTanggalIndonesia(item.tanggal)}
-            </time>
-            {total > 1 && (
-              <span className="text-[#465A50]">· {total} foto kegiatan</span>
-            )}
-          </p>
+          {item.tanggal && (
+            <p className="inline-flex flex-wrap items-center gap-1.5 text-xs font-medium text-emerald-700 sm:gap-2 sm:text-sm">
+              <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <time dateTime={item.tanggal}>
+                {formatTanggalIndonesia(item.tanggal)}
+              </time>
+              {total > 1 && (
+                <span className="text-[#465A50]">· {total} foto</span>
+              )}
+            </p>
+          )}
           <h3
             id="dokumentasi-modal-title"
             className="font-display mt-2 text-xl font-bold tracking-tight text-[#0F1F18] sm:text-3xl"

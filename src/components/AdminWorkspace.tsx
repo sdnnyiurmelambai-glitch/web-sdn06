@@ -77,7 +77,7 @@ import {
   estimateDataUrlBytes,
   formatBytesLabel,
 } from '../utils/imageUpload';
-import { getInitials } from '../utils/sekolah';
+import { getInitials, partitionDokumentasi } from '../utils/sekolah';
 
 interface AdminWorkspaceProps {
   onBackToSite: () => void;
@@ -276,6 +276,9 @@ export function AdminWorkspace({
 
   const activeNavMeta =
     FLAT_NAV_ITEMS.find((item) => item.key === activeTab) ?? FLAT_NAV_ITEMS[0];
+
+  const { kegiatan: dokumentasiKegiatanList, fotoSekolah: fotoSekolahList } =
+    partitionDokumentasi(schoolData.dokumentasi);
 
   const handleGoogleLogin = async () => {
     setBusy(true);
@@ -1079,7 +1082,10 @@ export function AdminWorkspace({
                   <AdminSaprasTab
                     adminUid={user.uid}
                     saprasList={saprasList}
+                    fotoSekolahList={fotoSekolahList}
+                    hasCloudDocs={hasCloudDocs}
                     onUpdated={onProfilDetailUpdated}
+                    onDataUpdated={onDataUpdated}
                     onFeedback={handleFeedback}
                   />
                 )}
@@ -1670,7 +1676,7 @@ export function AdminWorkspace({
                 {activeTab === 'dokumentasi' && (
                   <AdminDokumentasiTab
                     userId={user.uid}
-                    dokumentasiList={schoolData.dokumentasi}
+                    dokumentasiList={dokumentasiKegiatanList}
                     hasCloudDocs={hasCloudDocs}
                     onDataUpdated={onDataUpdated}
                     onFeedback={handleFeedback}

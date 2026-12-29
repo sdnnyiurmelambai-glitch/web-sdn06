@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { Building2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Building2, Camera, Pencil, Plus, Trash2 } from 'lucide-react';
+import { AdminDokumentasiTab } from './AdminDokumentasiTab';
 import {
   removeSaprasItem,
   saveSaprasItem,
 } from '../services/profilDetailStore';
 import type {
+  DokumentasiKegiatan,
   SaprasItem,
   SaprasKategori,
   SaprasKondisi,
@@ -18,7 +20,10 @@ import {
 interface AdminSaprasTabProps {
   adminUid: string;
   saprasList: SaprasItem[];
+  fotoSekolahList: DokumentasiKegiatan[];
+  hasCloudDocs: boolean;
   onUpdated: () => Promise<void>;
+  onDataUpdated: () => Promise<void>;
   onFeedback: (type: 'success' | 'error', text: string) => void;
 }
 
@@ -34,7 +39,10 @@ const EMPTY_FORM: Omit<SaprasItem, 'id'> = {
 export function AdminSaprasTab({
   adminUid,
   saprasList,
+  fotoSekolahList,
+  hasCloudDocs,
   onUpdated,
+  onDataUpdated,
   onFeedback,
 }: AdminSaprasTabProps) {
   const [busy, setBusy] = useState(false);
@@ -342,6 +350,33 @@ export function AdminSaprasTab({
           </div>
         )}
       </div>
+
+      {/* Pengelolaan Foto-foto Sekolah (tampil di halaman Profil → Sapras) */}
+      <div className="border-t border-emerald-950/10 pt-6">
+        <div className="flex items-start gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+            <Camera className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h3 className="font-display text-lg font-bold text-[#0F1F18]">
+              Foto-foto Sekolah (Sarana &amp; Prasarana)
+            </h3>
+            <p className="text-xs leading-relaxed text-[#465A50]">
+              Unggah foto gedung, ruang kelas, perpustakaan, lapangan, atau fasilitas sekolah lainnya agar tampil di bawah tabel pada halaman <strong>Profil → Sapras</strong>.
+            </p>
+          </div>
+        </div>
+
+        <AdminDokumentasiTab
+          userId={adminUid}
+          dokumentasiList={fotoSekolahList}
+          hasCloudDocs={hasCloudDocs}
+          onDataUpdated={onDataUpdated}
+          onFeedback={onFeedback}
+          mode="sapras"
+        />
+      </div>
     </div>
   );
 }
+

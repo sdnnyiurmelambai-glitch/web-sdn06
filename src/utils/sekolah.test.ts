@@ -6,9 +6,15 @@ import {
   filterPengumuman,
   formatTanggalIndonesia,
   getInitials,
+  isFotoSekolahSapras,
   parseSectionId,
+  partitionDokumentasi,
 } from './sekolah';
-import type { GuruTendik, Pengumuman } from '../types/sekolah';
+import type {
+  DokumentasiKegiatan,
+  GuruTendik,
+  Pengumuman,
+} from '../types/sekolah';
 
 const SAMPLE_GURU: GuruTendik[] = [
   {
@@ -131,3 +137,35 @@ test('parseSectionId maps valid hashes and defaults unknown hashes to beranda', 
   assert.equal(parseSectionId(''), 'beranda');
   assert.equal(parseSectionId('#tidak-ada'), 'beranda');
 });
+
+test('partitionDokumentasi memisahkan foto sekolah Sapras dari dokumentasi kegiatan', () => {
+  const items: DokumentasiKegiatan[] = [
+    {
+      id: 'dok-2026-12-01-upacara-abc',
+      judul: 'Upacara Bendera',
+      keterangan: 'Kegiatan rutin Senin pagi',
+      tanggal: '2026-12-01',
+      fotoUrl: 'https://example.com/upacara.jpg',
+    },
+    {
+      id: 'sapras-foto-2026-12-02-perpustakaan-xyz',
+      judul: 'Ruang Perpustakaan',
+      keterangan: 'Fasilitas baca siswa',
+      tanggal: '2026-12-02',
+      fotoUrl: 'https://example.com/perpus.jpg',
+    },
+  ];
+  assert.equal(isFotoSekolahSapras(items[0]), false);
+  assert.equal(isFotoSekolahSapras(items[1]), true);
+
+  const { kegiatan, fotoSekolah } = partitionDokumentasi(items);
+  assert.deepEqual(
+    kegiatan.map((d) => d.id),
+    ['dok-2026-12-01-upacara-abc']
+  );
+  assert.deepEqual(
+    fotoSekolah.map((d) => d.id),
+    ['sapras-foto-2026-12-02-perpustakaan-xyz']
+  );
+});
+

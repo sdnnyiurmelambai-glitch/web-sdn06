@@ -61,7 +61,11 @@ import {
   writeSchoolCache,
   writeSiswaCache,
 } from './utils/schoolCache';
-import { buildWhatsAppUrl, parseSectionId } from './utils/sekolah';
+import {
+  buildWhatsAppUrl,
+  parseSectionId,
+  partitionDokumentasi,
+} from './utils/sekolah';
 
 export default function App() {
   const [initialSchoolCache] = useState(() => readSchoolCache());
@@ -289,6 +293,12 @@ export default function App() {
     [schoolData.kontak.whatsappNomor, schoolData.kontak.whatsappPesanAwal]
   );
 
+  const { kegiatan: dokumentasiKegiatanList, fotoSekolah: fotoSekolahList } =
+    useMemo(
+      () => partitionDokumentasi(schoolData.dokumentasi),
+      [schoolData.dokumentasi]
+    );
+
   // Tampilan penuh Panel Admin (tidak mengambang)
   if (adminMode) {
     return (
@@ -364,6 +374,9 @@ export default function App() {
             statistik={schoolData.statistik}
             izinOperasional={izinOperasional}
             saprasList={saprasList}
+            fotoSekolahList={fotoSekolahList}
+            mediaOverrides={mediaOverrides}
+            onSelectFotoSekolah={setDokumentasiAktif}
             isLoading={!isSchoolReady}
           />
         )}
@@ -403,7 +416,7 @@ export default function App() {
 
         {activeSection === 'dokumentasi' && (
           <DokumentasiSection
-            daftarDokumentasi={schoolData.dokumentasi}
+            daftarDokumentasi={dokumentasiKegiatanList}
             onSelectItem={setDokumentasiAktif}
             isLoading={!isSchoolReady}
           />

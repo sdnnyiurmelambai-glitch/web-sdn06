@@ -1,11 +1,27 @@
-import { Building2, ExternalLink, FileCheck2, FileText } from 'lucide-react';
+import {
+  Building2,
+  Calendar,
+  Camera,
+  ExternalLink,
+  FileCheck2,
+  FileText,
+  Images,
+  Maximize2,
+} from 'lucide-react';
 import type {
   DataSekolah,
+  DokumentasiKegiatan,
   IzinOperasional,
   ProfilTab,
   SaprasItem,
+  SchoolMediaEntry,
+  SchoolMediaSlot,
 } from '../types/sekolah';
-import { formatTanggalIndonesia, getInitials } from '../utils/sekolah';
+import {
+  formatTanggalIndonesia,
+  getDokumentasiFotoList,
+  getInitials,
+} from '../utils/sekolah';
 import { ResilientImage } from './ResilientImage';
 
 interface ProfilSectionProps {
@@ -17,6 +33,9 @@ interface ProfilSectionProps {
   statistik: DataSekolah['statistik'];
   izinOperasional: IzinOperasional;
   saprasList: SaprasItem[];
+  fotoSekolahList: DokumentasiKegiatan[];
+  mediaOverrides: Partial<Record<SchoolMediaSlot, SchoolMediaEntry>>;
+  onSelectFotoSekolah: (item: DokumentasiKegiatan) => void;
   isLoading?: boolean;
 }
 
@@ -36,6 +55,9 @@ export function ProfilSection({
   statistik,
   izinOperasional,
   saprasList,
+  fotoSekolahList,
+  mediaOverrides,
+  onSelectFotoSekolah,
   isLoading = false,
 }: ProfilSectionProps) {
   const hasIzinData = Boolean(
@@ -49,6 +71,42 @@ export function ProfilSection({
 
   const totalUnitSapras = saprasList.reduce((sum, item) => sum + item.jumlah, 0);
   const totalBaik = saprasList.filter((item) => item.kondisi === 'Baik').length;
+
+  // Gabungkan foto sekolah dari Portal Admin → Sapras dan foto lingkungan dari Portal Admin → Foto Halaman
+  const fotoHalamanAdmin: DokumentasiKegiatan[] = [];
+  if (
+    mediaOverrides.hero &&
+    !mediaOverrides.hero.hidden &&
+    mediaOverrides.hero.fotoUrl
+  ) {
+    fotoHalamanAdmin.push({
+      id: 'media-hero',
+      judul: 'Gedung & Halaman Sekolah',
+      keterangan:
+        'Foto utama lingkungan sekolah yang dikelola melalui Portal Admin → Foto Halaman.',
+      tanggal: '',
+      fotoUrl: mediaOverrides.hero.fotoUrl,
+    });
+  }
+  if (
+    mediaOverrides['sudut-baca'] &&
+    !mediaOverrides['sudut-baca'].hidden &&
+    mediaOverrides['sudut-baca'].fotoUrl
+  ) {
+    fotoHalamanAdmin.push({
+      id: 'media-sudut-baca',
+      judul: 'Sudut Baca Sekolah',
+      keterangan:
+        'Foto area sudut baca literasi yang dikelola melalui Portal Admin → Foto Halaman.',
+      tanggal: '',
+      fotoUrl: mediaOverrides['sudut-baca'].fotoUrl,
+    });
+  }
+  const semuaFotoSekolah = [...fotoSekolahList, ...fotoHalamanAdmin];
+  const totalFotoSekolah = semuaFotoSekolah.reduce(
+    (sum, item) => sum + getDokumentasiFotoList(item).length,
+    0
+  );
 
   return (
     <section id="profil" className="bg-white py-10 sm:py-14">
@@ -534,6 +592,108 @@ export function ProfilSection({
                 </div>
               </div>
             )}
+
+            {/* Galeri Foto-foto Sekolah (bersumber dari Portal Admin) */}
+            <div className="mt-10 border-t border-emerald-950/10 pt-8">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="text-xs font-semibold text-teal-700 sm:text-sm">
+                    Galeri Fasilitas
+                  </p>
+                  <h3 className="font-display mt-1 text-xl font-bold tracking-tight text-[#0F1F18] sm:text-2xl">
+                    Foto-foto Sekolah
+                  </h3>
+                  <p className="mt-1 text-sm text-[#465A50]">
+                    Potret gedung, ruang belajar, dan fasilitas {identitas.nama}. Klik foto untuk melihat ukuran penuh.
+                  </p>
+                </div>
+                {semuaFotoSekolah.length > 0 && (
+                  <p className="tabular-nums shrink-0 text-xs font-medium text-[#465A50] sm:text-sm">
+                    {totalFotoSekolah > semuaFotoSekolah.length
+                      ? `${semuaFotoSekolah.length} album · ${totalFotoSekolah} foto`
+                      : `${totalFotoSekolah} foto sekolah`}
+                  </p>
+                )}
+              </div>
+
+              {semuaFotoSekolah.length === 0 ? (
+                <div className="mt-5 rounded-2xl border border-dashed border-emerald-950/15 bg-[#F5F7F5] p-8 text-center">
+                  <Camera
+                    className="mx-auto h-9 w-9 text-teal-700/70"
+                    aria-hidden="true"
+                  />
+                  <p className="mt-2.5 text-sm font-semibold text-[#0F1F18]">
+                    Belum ada foto sekolah yang ditampilkan.
+                  </p>
+                  <p className="mt-1 text-xs text-[#465A50]">
+                    Admin dapat mengunggah foto gedung dan fasilitas melalui Portal Admin → Sapras atau Foto Halaman.
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+                  {semuaFotoSekolah.map((item) => {
+                    const fotos = getDokumentasiFotoList(item);
+                    const coverSrc = fotos[0] ?? item.fotoUrl;
+                    return (
+                      <article
+                        key={item.id}
+                        className="group flex h-full flex-col overflow-hidden rounded-xl border border-emerald-950/10 bg-white transition-colors duration-150 hover:border-teal-700/40"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onSelectFotoSekolah(item)}
+                          aria-label={`Lihat foto sekolah: ${item.judul}${fotos.length > 1 ? ` (${fotos.length} foto)` : ''}`}
+                          className="flex h-full cursor-pointer flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-700"
+                        >
+                          <div className="relative aspect-[4/3] w-full overflow-hidden bg-emerald-950/5">
+                            <ResilientImage
+                              src={coverSrc}
+                              alt={item.judul}
+                              fallbackTitle={item.judul}
+                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                            />
+                            {fotos.length > 1 && (
+                              <span className="tabular-nums absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-emerald-950/80 px-1.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs">
+                                <Images className="h-3 w-3" aria-hidden="true" />
+                                <span>{fotos.length}</span>
+                              </span>
+                            )}
+                            <span
+                              aria-hidden="true"
+                              className="absolute bottom-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-950/70 text-white opacity-0 backdrop-blur-xs transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+                            >
+                              <Maximize2 className="h-3.5 w-3.5" />
+                            </span>
+                          </div>
+
+                          <div className="flex flex-1 flex-col p-3">
+                            {item.tanggal && (
+                              <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700">
+                                <Calendar
+                                  className="h-3 w-3 shrink-0"
+                                  aria-hidden="true"
+                                />
+                                <time dateTime={item.tanggal} className="truncate">
+                                  {formatTanggalIndonesia(item.tanggal)}
+                                </time>
+                              </p>
+                            )}
+                            <h4 className="font-display mt-1 line-clamp-2 text-sm font-bold leading-snug tracking-tight text-[#0F1F18] group-hover:text-teal-800">
+                              {item.judul}
+                            </h4>
+                            {item.keterangan && (
+                              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#465A50]">
+                                {item.keterangan}
+                              </p>
+                            )}
+                          </div>
+                        </button>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>
