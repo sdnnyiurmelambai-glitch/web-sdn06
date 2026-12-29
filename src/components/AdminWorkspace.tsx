@@ -549,31 +549,31 @@ export function AdminWorkspace({
   const labelClass = 'block text-sm font-semibold text-[#0F1F18]';
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F5F7F5] text-[#0F1F18]">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F5F7F5] text-[#0F1F18]">
       {/* Bar Atas Statis (Non-Floating) */}
       <header className="sticky top-0 z-30 border-b border-emerald-950/10 bg-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-3">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={onBackToSite}
-              className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-950/15 bg-white px-3 py-1.5 text-xs font-semibold text-[#2F443A] transition-colors hover:bg-emerald-50 hover:text-emerald-800 sm:text-sm"
+              className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-emerald-950/15 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#2F443A] transition-colors hover:bg-emerald-50 hover:text-emerald-800 sm:gap-1.5 sm:px-3 sm:text-sm"
             >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Kembali ke Website</span>
               <span className="sm:hidden">Kembali</span>
             </button>
-            <div className="min-w-0 border-l border-emerald-950/10 pl-3">
+            <div className="min-w-0 border-l border-emerald-950/10 pl-2 sm:pl-3">
               <p className="truncate text-[11px] font-semibold text-emerald-700">
                 {schoolData.identitas.nama}
               </p>
-              <h1 className="font-display truncate text-base font-bold text-[#0F1F18] sm:text-lg">
+              <h1 className="font-display truncate text-sm font-bold text-[#0F1F18] sm:text-lg">
                 Panel Admin Sekolah
               </h1>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {user && isAdmin && !hasCloudProfile && (
               <button
                 type="button"
@@ -590,10 +590,10 @@ export function AdminWorkspace({
                 type="button"
                 onClick={handleLogout}
                 disabled={busy}
-                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-950/15 px-3 py-1.5 text-xs font-semibold text-[#2F443A] transition-colors hover:bg-[#F5F7F5] sm:text-sm"
+                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1 rounded-lg border border-emerald-950/15 px-2.5 py-1.5 text-xs font-semibold text-[#2F443A] transition-colors hover:bg-[#F5F7F5] sm:gap-1.5 sm:px-3 sm:text-sm"
               >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                <span>Keluar</span>
+                <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">Keluar</span>
               </button>
             )}
           </div>
@@ -601,7 +601,7 @@ export function AdminWorkspace({
       </header>
 
       {/* Isi Halaman Penuh Admin */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
         {!authReady ? (
           <div className="rounded-2xl border border-emerald-950/10 bg-white p-12 text-center text-sm text-[#465A50]">
             Memeriksa status login...
@@ -773,7 +773,7 @@ export function AdminWorkspace({
             </div>
 
             {/* Area Konten Utama Admin (Lega & Penuh) */}
-            <div className="min-w-0 rounded-2xl border border-emerald-950/10 bg-white p-5 sm:p-6 lg:p-8">
+            <div className="min-w-0 rounded-2xl border border-emerald-950/10 bg-white p-4 sm:p-6 lg:p-8">
               <div className="flex flex-col gap-3 border-b border-emerald-950/10 pb-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 className="font-display text-xl font-bold text-[#0F1F18] sm:text-2xl">

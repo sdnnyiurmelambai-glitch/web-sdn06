@@ -65,7 +65,7 @@ export function ProfilSection({
           <div
             role="tablist"
             aria-label="Sub-menu profil sekolah"
-            className="flex flex-wrap gap-1 rounded-xl bg-[#F5F7F5] p-1"
+            className="grid w-full grid-cols-2 gap-1 rounded-xl bg-[#F5F7F5] p-1 sm:flex sm:w-auto sm:flex-wrap"
           >
             {PROFIL_TABS.map((tab) => {
               const aktif = activeTab === tab.id;
@@ -76,7 +76,7 @@ export function ProfilSection({
                   role="tab"
                   aria-selected={aktif}
                   onClick={() => onSelectTab(tab.id)}
-                  className={`min-h-[36px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                  className={`min-h-[38px] cursor-pointer rounded-lg px-2.5 py-1.5 text-center text-xs font-semibold leading-tight transition-colors sm:shrink-0 sm:whitespace-nowrap sm:px-3 sm:text-sm ${
                     aktif
                       ? 'bg-white text-teal-800 shadow-xs'
                       : 'text-[#465A50] hover:text-[#0F1F18]'
@@ -93,11 +93,11 @@ export function ProfilSection({
         {activeTab === 'sambutan' && (
           <div className="mt-6">
             {/* Kartu Statistik Ringkas */}
-            <div className="grid max-w-2xl grid-cols-3 gap-2.5 sm:gap-3">
+            <div className="grid max-w-2xl grid-cols-3 gap-2 sm:gap-3">
               {statistik.map((item, idx) => (
                 <div
                   key={item.label}
-                  className={`rounded-xl px-3 py-2.5 transition-colors sm:px-4 sm:py-3 ${
+                  className={`min-w-0 rounded-xl px-2.5 py-2.5 transition-colors sm:px-4 sm:py-3 ${
                     idx === 1
                       ? 'bg-emerald-700 text-white'
                       : 'border border-emerald-950/10 bg-[#F5F7F5] text-[#0F1F18]'
@@ -278,7 +278,7 @@ export function ProfilSection({
                   <dt className="text-xs font-semibold text-[#465A50]">
                     Nomor SK Izin Operasional
                   </dt>
-                  <dd className="tabular-nums text-sm font-semibold text-[#0F1F18] sm:col-span-2">
+                  <dd className="tabular-nums break-words text-sm font-semibold text-[#0F1F18] sm:col-span-2">
                     {izinOperasional.nomorSk || '-'}
                   </dd>
                 </div>
@@ -396,7 +396,53 @@ export function ProfilSection({
                   </div>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-xs">
+                {/* Tampilan kartu mobile agar tidak terlalu lebar di HP */}
+                <div className="space-y-3 md:hidden">
+                  {saprasList.map((item, idx) => (
+                    <article
+                      key={item.id}
+                      className="rounded-xl border border-emerald-950/10 bg-white p-4 shadow-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-semibold text-[#465A50]">
+                            #{idx + 1} · {item.kategori}
+                          </p>
+                          <h3 className="mt-0.5 break-words text-sm font-bold text-[#0F1F18]">
+                            {item.nama}
+                          </h3>
+                        </div>
+                        <span
+                          className={`shrink-0 text-xs font-semibold ${
+                            item.kondisi === 'Baik'
+                              ? 'text-emerald-700'
+                              : item.kondisi === 'Rusak Ringan'
+                                ? 'text-amber-800'
+                                : 'text-red-700'
+                          }`}
+                        >
+                          {item.kondisi}
+                        </span>
+                      </div>
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-950/10 pt-2.5 text-xs">
+                        <span className="text-[#465A50]">
+                          Jumlah:{' '}
+                          <strong className="tabular-nums font-semibold text-[#0F1F18]">
+                            {item.jumlah} {item.satuan}
+                          </strong>
+                        </span>
+                        {item.keterangan && (
+                          <span className="break-words text-[#465A50]">
+                            {item.keterangan}
+                          </span>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                {/* Tampilan tabel desktop */}
+                <div className="hidden overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-xs md:block">
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                       <thead className="bg-emerald-800 text-white">

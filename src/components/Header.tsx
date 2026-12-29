@@ -169,7 +169,7 @@ export function Header({
           : 'border-emerald-950/5 bg-white'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:px-6 xl:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-6 xl:px-8">
         {/* Zona 1: Nama Sekolah satu baris */}
         <a
           href="#beranda"
@@ -177,7 +177,7 @@ export function Header({
             e.preventDefault();
             handleNavClick('beranda');
           }}
-          className="font-display min-w-0 truncate whitespace-nowrap text-[15px] font-bold tracking-tight text-emerald-800 sm:text-lg lg:text-[15px] xl:text-lg"
+          className="font-display min-w-0 truncate whitespace-nowrap text-[14px] font-bold tracking-tight text-emerald-800 sm:text-lg lg:text-[15px] xl:text-lg"
         >
           {schoolName}
         </a>
@@ -328,7 +328,7 @@ export function Header({
         </nav>
 
         {/* Zona 3: Tombol Portal Guru + Menu mobile/tablet */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={() => {
@@ -337,7 +337,7 @@ export function Header({
               setKaldikMenuOpen(false);
               onOpenPortal();
             }}
-            className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg bg-emerald-700 px-3 py-2 text-[12px] font-semibold text-white transition-colors duration-150 hover:bg-emerald-800 active:bg-emerald-900 xl:px-4 xl:text-sm"
+            className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg bg-emerald-700 px-2.5 py-2 text-[11px] font-semibold text-white transition-colors duration-150 hover:bg-emerald-800 active:bg-emerald-900 sm:min-h-[40px] sm:px-3 sm:text-[12px] xl:px-4 xl:text-sm"
           >
             Portal Guru
           </button>
@@ -348,7 +348,7 @@ export function Header({
             aria-expanded={mobileOpen}
             aria-controls="navigasi-mobile"
             aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-emerald-900 transition-colors hover:bg-emerald-50 lg:hidden"
+            className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-emerald-900 transition-colors hover:bg-emerald-50 sm:h-11 sm:w-11 lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -364,7 +364,7 @@ export function Header({
         <nav
           id="navigasi-mobile"
           aria-label="Navigasi seluler"
-          className="border-t border-emerald-950/10 bg-white px-4 pb-4 pt-2 lg:hidden"
+          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-emerald-950/10 bg-white px-3 pb-4 pt-2 sm:px-4 lg:hidden"
         >
           <div className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {

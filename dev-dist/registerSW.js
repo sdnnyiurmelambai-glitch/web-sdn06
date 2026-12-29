@@ -1,1 +1,0 @@
-if('serviceWorker' in navigator) navigator.serviceWorker.register('/web-sdn06/dev-sw.js?dev-sw', { scope: '/web-sdn06/', type: 'classic' })

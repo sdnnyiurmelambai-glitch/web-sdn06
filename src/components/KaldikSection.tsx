@@ -110,7 +110,7 @@ export function KaldikSection({
           <div
             role="tablist"
             aria-label="Sub-menu kalender pendidikan dan jadwal"
-            className="flex flex-wrap gap-1 rounded-xl bg-[#F5F7F5] p-1"
+            className="flex w-full gap-1 overflow-x-auto rounded-xl bg-[#F5F7F5] p-1 sm:w-auto sm:flex-wrap"
           >
             {KALDIK_TABS.map((tab) => {
               const aktif = activeTab === tab.id;
@@ -121,7 +121,7 @@ export function KaldikSection({
                   role="tab"
                   aria-selected={aktif}
                   onClick={() => onSelectTab(tab.id)}
-                  className={`min-h-[36px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                  className={`min-h-[38px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
                     aktif
                       ? 'bg-white text-emerald-800 shadow-xs'
                       : 'text-[#465A50] hover:text-[#0F1F18]'
@@ -141,13 +141,13 @@ export function KaldikSection({
               <p className="text-sm text-[#465A50]">
                 Rincian agenda akademik, penilaian, libur, dan pembagian rapor per semester.
               </p>
-              <div className="flex gap-1 rounded-lg bg-[#F5F7F5] p-1">
+              <div className="flex flex-wrap gap-1 rounded-lg bg-[#F5F7F5] p-1">
                 {(['Semua', 'Ganjil', 'Genap'] as const).map((sem) => (
                   <button
                     key={sem}
                     type="button"
                     onClick={() => setSemesterAgenda(sem)}
-                    className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`cursor-pointer whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                       semesterAgenda === sem
                         ? 'bg-emerald-700 text-white'
                         : 'text-[#465A50] hover:text-[#0F1F18]'
@@ -173,87 +173,133 @@ export function KaldikSection({
                 </p>
               </div>
             ) : (
-              <div className="mt-5 overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-xs">
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[740px] border-collapse text-left text-sm">
-                    <thead className="bg-emerald-800 text-white">
-                      <tr>
-                        <th className="whitespace-nowrap px-4 py-3.5 text-center font-semibold">
-                          No
-                        </th>
-                        <th className="whitespace-nowrap px-4 py-3.5 font-semibold">
-                          Semester
-                        </th>
-                        <th className="whitespace-nowrap px-4 py-3.5 font-semibold">
-                          Bulan
-                        </th>
-                        <th className="whitespace-nowrap px-4 py-3.5 font-semibold">
-                          Tanggal
-                        </th>
-                        <th className="whitespace-nowrap px-4 py-3.5 font-semibold">
-                          Kegiatan
-                        </th>
-                        <th className="whitespace-nowrap px-4 py-3.5 font-semibold">
-                          Kategori
-                        </th>
-                        <th className="whitespace-nowrap px-4 py-3.5 font-semibold">
-                          Keterangan
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-emerald-950/10">
-                      {filteredAgenda.map((item, idx) => (
-                        <tr
-                          key={item.id}
-                          className={
-                            idx % 2 === 1 ? 'bg-[#F5F7F5]/60' : 'bg-white'
-                          }
+              <>
+                {/* Tampilan kartu mobile Agenda Semester */}
+                <div className="mt-5 space-y-2.5 md:hidden">
+                  {filteredAgenda.map((item, idx) => (
+                    <article
+                      key={item.id}
+                      className="rounded-xl border border-emerald-950/10 bg-white p-4 shadow-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-[11px] font-semibold text-[#465A50]">
+                          #{idx + 1} · {item.bulan} · {item.semester} ({item.tahunAjaran})
+                        </p>
+                        <span
+                          className={`shrink-0 text-[11px] font-semibold ${
+                            item.kategori === 'Libur'
+                              ? 'text-red-700'
+                              : item.kategori === 'Ujian'
+                                ? 'text-amber-800'
+                                : item.kategori === 'Pembagian Rapor'
+                                  ? 'text-sky-700'
+                                  : 'text-emerald-700'
+                          }`}
                         >
-                          <td className="tabular-nums whitespace-nowrap px-4 py-3 text-center text-[#465A50]">
-                            {idx + 1}
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3 font-medium text-[#0F1F18]">
-                            {item.semester}{' '}
-                            <span className="text-xs text-[#465A50]">
-                              ({item.tahunAjaran})
-                            </span>
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-[#465A50]">
-                            {item.bulan}
-                          </td>
-                          <td className="tabular-nums whitespace-nowrap px-4 py-3 text-[#0F1F18]">
-                            {formatRentangTanggal(
-                              item.tanggalMulai,
-                              item.tanggalSelesai
-                            )}
-                          </td>
-                          <td className="px-4 py-3 font-semibold text-[#0F1F18]">
-                            {item.kegiatan}
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3">
-                            <span
-                              className={`text-xs font-semibold ${
-                                item.kategori === 'Libur'
-                                  ? 'text-red-700'
-                                  : item.kategori === 'Ujian'
-                                    ? 'text-amber-800'
-                                    : item.kategori === 'Pembagian Rapor'
-                                      ? 'text-sky-700'
-                                      : 'text-emerald-700'
-                              }`}
-                            >
-                              {item.kategori}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3 text-[#465A50]">
-                            {item.keterangan || '-'}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                          {item.kategori}
+                        </span>
+                      </div>
+                      <h3 className="mt-1 break-words text-sm font-bold text-[#0F1F18]">
+                        {item.kegiatan}
+                      </h3>
+                      <p className="tabular-nums mt-1 text-xs font-medium text-emerald-800">
+                        {formatRentangTanggal(
+                          item.tanggalMulai,
+                          item.tanggalSelesai
+                        )}
+                      </p>
+                      {item.keterangan && (
+                        <p className="mt-1.5 break-words border-t border-emerald-950/10 pt-2 text-xs text-[#465A50]">
+                          {item.keterangan}
+                        </p>
+                      )}
+                    </article>
+                  ))}
                 </div>
-              </div>
+
+                {/* Tampilan tabel desktop */}
+                <div className="mt-5 hidden overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-xs md:block">
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[740px] border-collapse text-left text-sm">
+                      <thead className="bg-emerald-800 text-white">
+                        <tr>
+                          <th className="whitespace-nowrap px-4 py-3.5 text-center font-semibold">
+                            No
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3.5 font-semibold">
+                            Semester
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3.5 font-semibold">
+                            Bulan
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3.5 font-semibold">
+                            Tanggal
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3.5 font-semibold">
+                            Kegiatan
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3.5 font-semibold">
+                            Kategori
+                          </th>
+                          <th className="whitespace-nowrap px-4 py-3.5 font-semibold">
+                            Keterangan
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-emerald-950/10">
+                        {filteredAgenda.map((item, idx) => (
+                          <tr
+                            key={item.id}
+                            className={
+                              idx % 2 === 1 ? 'bg-[#F5F7F5]/60' : 'bg-white'
+                            }
+                          >
+                            <td className="tabular-nums whitespace-nowrap px-4 py-3 text-center text-[#465A50]">
+                              {idx + 1}
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 font-medium text-[#0F1F18]">
+                              {item.semester}{' '}
+                              <span className="text-xs text-[#465A50]">
+                                ({item.tahunAjaran})
+                              </span>
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3 text-[#465A50]">
+                              {item.bulan}
+                            </td>
+                            <td className="tabular-nums whitespace-nowrap px-4 py-3 text-[#0F1F18]">
+                              {formatRentangTanggal(
+                                item.tanggalMulai,
+                                item.tanggalSelesai
+                              )}
+                            </td>
+                            <td className="px-4 py-3 font-semibold text-[#0F1F18]">
+                              {item.kegiatan}
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3">
+                              <span
+                                className={`text-xs font-semibold ${
+                                  item.kategori === 'Libur'
+                                    ? 'text-red-700'
+                                    : item.kategori === 'Ujian'
+                                      ? 'text-amber-800'
+                                      : item.kategori === 'Pembagian Rapor'
+                                        ? 'text-sky-700'
+                                        : 'text-emerald-700'
+                                }`}
+                              >
+                                {item.kategori}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 text-[#465A50]">
+                              {item.keterangan || '-'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </>
             )}
           </div>
         )}
@@ -265,13 +311,13 @@ export function KaldikSection({
               <p className="text-sm text-[#465A50]">
                 Rekapitulasi hari belajar efektif, minggu efektif, dan hari libur sekolah per bulan.
               </p>
-              <div className="flex gap-1 rounded-lg bg-[#F5F7F5] p-1">
+              <div className="flex flex-wrap gap-1 rounded-lg bg-[#F5F7F5] p-1">
                 {(['Semua', 'Ganjil', 'Genap'] as const).map((sem) => (
                   <button
                     key={sem}
                     type="button"
                     onClick={() => setSemesterEfektif(sem)}
-                    className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`cursor-pointer whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                       semesterEfektif === sem
                         ? 'bg-emerald-700 text-white'
                         : 'text-[#465A50] hover:text-[#0F1F18]'
@@ -325,7 +371,52 @@ export function KaldikSection({
                   </div>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-xs">
+                {/* Tampilan kartu mobile Hari Efektif */}
+                <div className="space-y-2.5 md:hidden">
+                  {filteredHariEfektif.map((item) => (
+                    <article
+                      key={item.id}
+                      className="rounded-xl border border-emerald-950/10 bg-white p-4 shadow-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-sm font-bold text-[#0F1F18]">
+                          {item.bulan}
+                        </h3>
+                        <span className="shrink-0 text-[11px] font-medium text-[#465A50]">
+                          {item.semester} ({item.tahunAjaran})
+                        </span>
+                      </div>
+                      <div className="mt-2.5 grid grid-cols-3 gap-2 border-t border-emerald-950/10 pt-2.5 text-center">
+                        <div>
+                          <p className="text-[11px] text-[#465A50]">Efektif</p>
+                          <p className="tabular-nums text-sm font-bold text-emerald-800">
+                            {item.jumlahHariEfektif} hr
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[11px] text-[#465A50]">Minggu</p>
+                          <p className="tabular-nums text-sm font-bold text-[#0F1F18]">
+                            {item.jumlahMingguEfektif} mg
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[11px] text-[#465A50]">Libur</p>
+                          <p className="tabular-nums text-sm font-bold text-amber-800">
+                            {item.jumlahHariLibur} hr
+                          </p>
+                        </div>
+                      </div>
+                      {item.keterangan && (
+                        <p className="mt-2 break-words border-t border-emerald-950/10 pt-2 text-xs text-[#465A50]">
+                          {item.keterangan}
+                        </p>
+                      )}
+                    </article>
+                  ))}
+                </div>
+
+                {/* Tampilan tabel desktop */}
+                <div className="hidden overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-xs md:block">
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                       <thead className="bg-emerald-800 text-white">

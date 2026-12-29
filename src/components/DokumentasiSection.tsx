@@ -23,23 +23,23 @@ export function DokumentasiSection({
   return (
     <section
       id="dokumentasi"
-      className="border-t border-emerald-950/10 bg-[#F5F7F5] py-16 sm:py-24"
+      className="border-t border-emerald-950/10 bg-[#F5F7F5] py-10 sm:py-16 lg:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold text-emerald-700">
+            <p className="text-xs font-semibold text-emerald-700 sm:text-sm">
               Galeri Sekolah
             </p>
-            <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-[#0F1F18] sm:text-4xl">
+            <h2 className="font-display mt-1.5 text-2xl font-bold tracking-tight text-[#0F1F18] sm:mt-2 sm:text-3xl lg:text-4xl">
               Dokumentasi Kegiatan
             </h2>
-            <p className="mt-2.5 text-base leading-relaxed text-[#465A50]">
+            <p className="mt-2 text-sm leading-relaxed text-[#465A50] sm:mt-2.5 sm:text-base">
               Potret aktivitas belajar, pembiasaan karakter, dan kebersamaan warga SDN 06 Nyiur Melambai. Klik foto untuk melihat ukuran penuh dan seluruh foto kegiatan.
             </p>
           </div>
           {daftarDokumentasi.length > 0 && (
-            <p className="tabular-nums shrink-0 text-sm font-medium text-[#465A50]">
+            <p className="tabular-nums shrink-0 text-xs font-medium text-[#465A50] sm:text-sm">
               {totalFoto > daftarDokumentasi.length
                 ? `${daftarDokumentasi.length} kegiatan · ${totalFoto} foto`
                 : `${totalFoto} foto kegiatan`}

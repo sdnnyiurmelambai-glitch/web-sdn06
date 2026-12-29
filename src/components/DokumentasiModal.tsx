@@ -54,7 +54,7 @@ export function DokumentasiModal({ item, onClose }: DokumentasiModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="dokumentasi-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-emerald-950/75 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-emerald-950/75 p-2.5 backdrop-blur-xs sm:p-4"
       onClick={onClose}
     >
       <div
@@ -132,9 +132,9 @@ export function DokumentasiModal({ item, onClose }: DokumentasiModalProps) {
           </div>
         )}
 
-        <div className="p-6 sm:p-8">
-          <p className="inline-flex items-center gap-2 text-sm font-medium text-emerald-700">
-            <Calendar className="h-4 w-4" aria-hidden="true" />
+        <div className="p-4 sm:p-8">
+          <p className="inline-flex flex-wrap items-center gap-1.5 text-xs font-medium text-emerald-700 sm:gap-2 sm:text-sm">
+            <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
             <time dateTime={item.tanggal}>
               {formatTanggalIndonesia(item.tanggal)}
             </time>
@@ -144,11 +144,11 @@ export function DokumentasiModal({ item, onClose }: DokumentasiModalProps) {
           </p>
           <h3
             id="dokumentasi-modal-title"
-            className="font-display mt-2 text-2xl font-bold tracking-tight text-[#0F1F18] sm:text-3xl"
+            className="font-display mt-2 text-xl font-bold tracking-tight text-[#0F1F18] sm:text-3xl"
           >
             {item.judul}
           </h3>
-          <p className="mt-3 text-base leading-relaxed text-[#465A50]">
+          <p className="mt-2.5 text-sm leading-relaxed text-[#465A50] sm:mt-3 sm:text-base">
             {item.keterangan}
           </p>
 
